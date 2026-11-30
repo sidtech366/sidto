@@ -185,6 +185,7 @@
       ctx.globalAlpha = Math.min(1, (performance.now() - this.t0) / 800);   // fade in once
       P.drawScrims(ctx, VW, VH, o.prefs);
       P.drawTitleBlock(ctx, o, VW, VH);
+      P.drawQuote(ctx, o, VW, VH, (performance.now() - this.t0) / 1000);
       P.drawUser(ctx, Object.assign({}, o, { photoImg: this.photoImg }), VW, VH);
       ctx.restore();
       if (this.credit && !this.still) {     // मुफ़्त-लाइसेंस वीडियो का श्रेय (ज़रूरी)

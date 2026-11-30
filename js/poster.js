@@ -27,9 +27,11 @@
     const loads = Promise.all([
       document.fonts.load('64px "Yatra One"', "शुभ Happy"),
       document.fonts.load('600 40px "Mukta"', "शुभकामनाएँ Wishes"),
-      document.fonts.load('800 40px "Mukta"', "नाम Name")
+      document.fonts.load('800 40px "Mukta"', "नाम Name"),
+      document.fonts.load('700 40px "Amita"', "शुभ"), document.fonts.load('40px "Rozha One"', "शुभ"), document.fonts.load('40px "Tiro Devanagari Hindi"', "शुभ"),
+      document.fonts.load('700 40px "Kalam"', "शुभ"), document.fonts.load('700 40px "Khand"', "शुभ")
     ]).catch(() => {});
-    fontsReady = Promise.race([loads, new Promise(r => setTimeout(r, 2500))]);
+    fontsReady = Promise.race([loads, new Promise(r => setTimeout(r, 3500))]);
     return fontsReady;
   }
 
@@ -281,6 +283,111 @@
     ctx.restore();
   }
 
+  /* ✨ कोट / श्लोक — 7 सुंदर टेक्स्ट डिज़ाइन (पोस्टर व वीडियो दोनों में) */
+  const QF = { amita: '"Amita", "Yatra One", serif', rozha: '"Rozha One", "Yatra One", serif', tiro: '"Tiro Devanagari Hindi", "Yatra One", serif', kalam: '"Kalam", "Mukta", sans-serif', khand: '"Khand", "Mukta", sans-serif', mukta: '"Mukta", sans-serif' };
+  function wrapLines(ctx, text, maxW) {
+    const out = [];
+    String(text).split("\n").forEach(par => {
+      const words = par.trim().split(/\s+/); let line = "";
+      words.forEach(wd => { const test = line ? line + " " + wd : wd; if (line && ctx.measureText(test).width > maxW) { out.push(line); line = wd; } else line = test; });
+      if (line) out.push(line);
+    });
+    return out;
+  }
+  const QSTYLES = {
+    scroll: { n: "सुनहरा पट्टा", f: QF.amita, wt: 700, size: 50, px: 70, py: 34, src: "#8A3A00",
+      bg(ctx, x, y, bw, bh, s) {
+        ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 22 * s; ctx.shadowOffsetY = 6 * s;
+        const g = ctx.createLinearGradient(0, y, 0, y + bh); g.addColorStop(0, "#FFF6DA"); g.addColorStop(.5, "#F8E2AE"); g.addColorStop(1, "#EDC982");
+        roundRect(ctx, x, y, bw, bh, 10 * s); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+        [x - 6 * s, x + bw - 22 * s].forEach(rx => {   // लिपटे हुए सिरे
+          const rg = ctx.createLinearGradient(rx, 0, rx + 28 * s, 0); rg.addColorStop(0, "#B8862E"); rg.addColorStop(.5, "#FFE7A3"); rg.addColorStop(1, "#A0701F");
+          roundRect(ctx, rx, y - 12 * s, 28 * s, bh + 24 * s, 12 * s); ctx.fillStyle = rg; ctx.fill();
+          ctx.fillStyle = "#7A1E2C"; [y - 12 * s, y + bh + 12 * s].forEach(yy => { ctx.beginPath(); ctx.ellipse(rx + 14 * s, yy, 15 * s, 7 * s, 0, 0, Math.PI * 2); ctx.fill(); });
+        });
+        ctx.strokeStyle = "rgba(122,30,44,.55)"; ctx.lineWidth = 2 * s; roundRect(ctx, x + 28 * s, y + 10 * s, bw - 56 * s, bh - 20 * s, 6 * s); ctx.stroke();
+      },
+      text(ctx, l, x, y, fs, s) { ctx.fillStyle = "#6B1418"; ctx.shadowColor = "rgba(255,255,255,.6)"; ctx.shadowBlur = 2 * s; ctx.fillText(l, x, y); ctx.shadowColor = "transparent"; } },
+    ribbon: { n: "रंगीन रिबन", f: QF.rozha, wt: 400, size: 50, px: 60, py: 26, src: "#FFE9A8",
+      bg(ctx, x, y, bw, bh, s) {
+        const tail = 46 * s;
+        ctx.save(); ctx.fillStyle = "#7A0F3A";
+        [[x, -1], [x + bw, 1]].forEach(([ex, d]) => { ctx.beginPath(); ctx.moveTo(ex, y + 14 * s); ctx.lineTo(ex + d * tail, y + 14 * s); ctx.lineTo(ex + d * tail * .6, y + bh / 2 + 7 * s); ctx.lineTo(ex + d * tail, y + bh + 14 * s); ctx.lineTo(ex, y + bh + 14 * s); ctx.closePath(); ctx.fill(); });
+        ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 20 * s; ctx.shadowOffsetY = 5 * s;
+        const g = ctx.createLinearGradient(x, 0, x + bw, 0); g.addColorStop(0, "#FF7A00"); g.addColorStop(.5, "#E8175D"); g.addColorStop(1, "#9B1B4B");
+        ctx.fillStyle = g; ctx.fillRect(x, y, bw, bh); ctx.restore();
+        ctx.fillStyle = goldGradient(ctx, x, y, x + bw, y + 8 * s); ctx.fillRect(x, y + 5 * s, bw, 3 * s); ctx.fillRect(x, y + bh - 8 * s, bw, 3 * s);
+      },
+      text(ctx, l, x, y, fs, s) { ctx.fillStyle = "#FFFFFF"; ctx.shadowColor = "rgba(60,0,20,.7)"; ctx.shadowBlur = 6 * s; ctx.shadowOffsetY = 2 * s; ctx.fillText(l, x, y); ctx.shadowColor = "transparent"; ctx.shadowOffsetY = 0; } },
+    gold: { n: "सुनहरी कैलीग्राफ़ी", f: QF.tiro, wt: 400, size: 58, px: 40, py: 44, src: "#FFE9A8",
+      bg(ctx, x, y, bw, bh, s) {
+        const cx = x + bw / 2, g = ctx.createRadialGradient(cx, y + bh / 2, 10 * s, cx, y + bh / 2, bw * .65);
+        g.addColorStop(0, "rgba(20,0,8,.55)"); g.addColorStop(1, "rgba(20,0,8,0)"); ctx.fillStyle = g; ctx.fillRect(x - 80 * s, y - 40 * s, bw + 160 * s, bh + 80 * s);
+        drawDivider(ctx, cx, y + 12 * s, Math.min(bw / 2, 300 * s), s); drawDivider(ctx, cx, y + bh - 12 * s, Math.min(bw / 2, 300 * s), s);
+      },
+      text(ctx, l, x, y, fs) { goldText(ctx, l, x, y, fs); } },
+    glass: { n: "काँच", f: QF.kalam, wt: 700, size: 48, px: 64, py: 34, src: "#FFE48A",
+      bg(ctx, x, y, bw, bh, s) {
+        ctx.save(); roundRect(ctx, x, y, bw, bh, 26 * s);
+        const g = ctx.createLinearGradient(0, y, 0, y + bh); g.addColorStop(0, "rgba(255,255,255,.30)"); g.addColorStop(1, "rgba(255,255,255,.10)");
+        ctx.fillStyle = "rgba(20,10,30,.35)"; ctx.fill(); ctx.fillStyle = g; ctx.fill();
+        ctx.lineWidth = 2 * s; ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.font = `700 ${90 * s}px Georgia, serif`; ctx.fillStyle = "#FFD95A"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+        ctx.fillText("\u201C", x + 14 * s, y - 18 * s); ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText("\u201D", x + bw - 14 * s, y + bh + 40 * s); ctx.restore();
+      },
+      text(ctx, l, x, y, fs, s) { ctx.fillStyle = "#FFFFFF"; ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 8 * s; ctx.fillText(l, x, y); ctx.shadowColor = "transparent"; } },
+    neon: { n: "नियॉन", f: QF.khand, wt: 700, size: 62, px: 50, py: 26, src: "#9FF6FF",
+      bg(ctx, x, y, bw, bh, s) { ctx.save(); roundRect(ctx, x, y, bw, bh, 20 * s); ctx.fillStyle = "rgba(8,0,24,.45)"; ctx.fill(); ctx.lineWidth = 3 * s; ctx.strokeStyle = "#FF3DCF"; ctx.shadowColor = "#FF3DCF"; ctx.shadowBlur = 18 * s; ctx.stroke(); ctx.restore(); },
+      text(ctx, l, x, y, fs, s, i) {
+        const c = i % 2 ? "#3DF5FF" : "#FF5BD8";
+        ctx.save(); ctx.shadowColor = c; ctx.fillStyle = c;
+        [30, 16, 6].forEach(b => { ctx.shadowBlur = b * s; ctx.fillText(l, x, y); });
+        ctx.shadowBlur = 0; ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha *= .9; ctx.fillText(l, x, y); ctx.restore();
+      } },
+    sticker: { n: "बोल्ड स्टिकर", f: QF.mukta, wt: 800, size: 56, px: 30, py: 24, src: "#FFFFFF", rot: -.035, lh: 1.6,
+      text(ctx, l, x, y, fs, s) {
+        ctx.save(); ctx.lineJoin = "round"; ctx.miterLimit = 2;
+        ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 10 * s; ctx.shadowOffsetY = 5 * s;
+        ctx.lineWidth = fs * .34; ctx.strokeStyle = "#FFFFFF"; ctx.strokeText(l, x, y);
+        ctx.shadowColor = "transparent"; ctx.lineWidth = fs * .18; ctx.strokeStyle = "#E8175D"; ctx.strokeText(l, x, y);
+        const g = ctx.createLinearGradient(0, y - fs / 2, 0, y + fs / 2); g.addColorStop(0, "#FFF36B"); g.addColorStop(1, "#FFB800");
+        ctx.fillStyle = g; ctx.fillText(l, x, y); ctx.restore();
+      } },
+    temple: { n: "मंदिर फ्रेम", f: QF.kalam, wt: 700, size: 46, px: 66, py: 40, src: "#FFD95A",
+      bg(ctx, x, y, bw, bh, s) {
+        ctx.save(); ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 24 * s; ctx.shadowOffsetY = 6 * s;
+        const g = ctx.createLinearGradient(0, y, 0, y + bh); g.addColorStop(0, "rgba(110,14,34,.94)"); g.addColorStop(1, "rgba(58,6,20,.94)");
+        roundRect(ctx, x, y, bw, bh, 14 * s); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+        ctx.lineWidth = 4 * s; ctx.strokeStyle = goldGradient(ctx, x, y, x + bw, y + bh); roundRect(ctx, x + 7 * s, y + 7 * s, bw - 14 * s, bh - 14 * s, 10 * s); ctx.stroke();
+        ctx.lineWidth = 1.5 * s; ctx.strokeStyle = "rgba(255,217,90,.6)"; roundRect(ctx, x + 15 * s, y + 15 * s, bw - 30 * s, bh - 30 * s, 8 * s); ctx.stroke();
+        ctx.fillStyle = "#FFD95A";
+        [[x + 7 * s, y + 7 * s], [x + bw - 7 * s, y + 7 * s], [x + 7 * s, y + bh - 7 * s], [x + bw - 7 * s, y + bh - 7 * s]].forEach(([cx, cy]) => { const d = 11 * s; ctx.beginPath(); ctx.moveTo(cx, cy - d); ctx.lineTo(cx + d, cy); ctx.lineTo(cx, cy + d); ctx.lineTo(cx - d, cy); ctx.closePath(); ctx.fill(); });
+        ctx.font = `${26 * s}px serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("ॐ", x + bw / 2, y + 2 * s);
+      },
+      text(ctx, l, x, y, fs, s) { ctx.fillStyle = "#FFF3D1"; ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 4 * s; ctx.fillText(l, x, y); ctx.shadowColor = "transparent"; } }
+  };
+  function drawQuote(ctx, o, w, h, t) {
+    const p = o.prefs || {}, q = o.quote;
+    if (!q || !q.t || p.showQuote === false) return;
+    const S = QSTYLES[p.quoteStyle] || QSTYLES.scroll, s = w / W;
+    let a = 1, dy = 0;
+    if (t != null) { const k = Math.min(1, Math.max(0, (t - .9) / .9)); a = k; dy = (1 - (1 - Math.pow(1 - k, 3))) * 40 * s; }
+    if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha *= a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const maxW = w * (S.bg ? .7 : .82);
+    let fs = S.size * s, lines;
+    for (;;) { ctx.font = `${S.wt} ${fs}px ${S.f}`; lines = wrapLines(ctx, q.t, maxW); if ((lines.length <= 4 && lines.every(l => ctx.measureText(l).width <= maxW)) || fs < 18 * s) break; fs -= 2 * s; }
+    const lh = fs * (S.lh || 1.38), srcFs = Math.max(12 * s, fs * .42), tw = Math.max(...lines.map(l => ctx.measureText(l).width));
+    const px = S.px * s, py = S.py * s, bw = Math.min(w * .9, tw + px * 2), bh = lines.length * lh + py * 2 + (q.src ? srcFs * 1.7 : 0);
+    const cy = h * ((p.quoteY || 69) / 100) + dy, x = (w - bw) / 2, y = cy - bh / 2;
+    if (S.rot) { ctx.translate(w / 2, cy); ctx.rotate(S.rot); ctx.translate(-w / 2, -cy); }
+    if (S.bg) { ctx.save(); S.bg(ctx, x, y, bw, bh, s, fs); ctx.restore(); }
+    ctx.font = `${S.wt} ${fs}px ${S.f}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    lines.forEach((l, i) => { ctx.save(); ctx.font = `${S.wt} ${fs}px ${S.f}`; S.text(ctx, l, w / 2, y + py + lh * (i + .5), fs, s, i); ctx.restore(); });
+    if (q.src) { ctx.font = `600 ${srcFs}px "Mukta", sans-serif`; ctx.fillStyle = S.src; ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 4 * s; ctx.fillText("— " + q.src, w / 2, y + py + lines.length * lh + srcFs * .75); }
+    ctx.restore();
+  }
+
   /* 🌈 Crafto जैसी रंगीन नाम-पट्टी: नीचे पूरी चौड़ाई की पट्टी, बाएँ गोल फ़ोटो, नाम + दूसरी पंक्ति */
   function drawBand(ctx, o, w, h) {
     const p = o.prefs, scale = w / W, bh = Math.round(Math.max(170, Math.min(230, p.fontSize * 2.6)) * scale), y = h - bh;
@@ -380,6 +487,7 @@
     else if (bg) drawCover(ctx, bg, 0, 0, W, H);
     drawScrims(ctx, W, H, o.prefs);
     drawTitleBlock(ctx, o, W, H);
+    drawQuote(ctx, o, W, H, null);
     drawUser(ctx, Object.assign({}, o, { photoImg }), W, H);
     return { bgLoaded: !!bg };
   }
@@ -410,5 +518,5 @@
     return "downloaded";
   }
 
-  window.SidtoPoster = { W, H, render, loadImage, ensureFonts, drawCover, drawIdentity, drawUser, drawDeityScene, drawTitleBlock, drawScrims, drawBrand, canvasToBlob, download, shareOrDownload };
+  window.SidtoPoster = { W, H, render, loadImage, ensureFonts, drawCover, drawIdentity, drawUser, drawDeityScene, drawQuote, QSTYLES, drawTitleBlock, drawScrims, drawBrand, canvasToBlob, download, shareOrDownload };
 })();

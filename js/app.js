@@ -84,7 +84,7 @@
     try {
       const c = document.createElement("canvas");
       const bu = Data.imageFor(f);
-      await Poster.render(c, { bgUrl: bu, deity: Data.isDeity(bu), fallbackUrl: Data.fallbackFor(bu), title: Data.text(f.name, lang), wish: Data.text(f.wish, lang), name: p.name, tagline: p.tagline, photo: p.photo, prefs: Store.getPosterPrefs(), theme: Data.themeFor(f) });
+      await Poster.render(c, { bgUrl: bu, deity: Data.isDeity(bu), fallbackUrl: Data.fallbackFor(bu), quote: window.SidtoQuotes.pick(f), title: Data.text(f.name, lang), wish: Data.text(f.wish, lang), name: p.name, tagline: p.tagline, photo: p.photo, prefs: Store.getPosterPrefs(), theme: Data.themeFor(f) });
       const blob = await Poster.canvasToBlob(c);
       const r = await Poster.shareOrDownload(blob, `sidto-${f.id}.jpg`, Data.text(f.name, lang));
       if (r === "shared") toast(t("shared_ok")); else if (r === "downloaded") toast(t("share_fallback"), 4200);
@@ -177,6 +177,8 @@
     const theme = Data.themeFor(f);
     const custom = Store.getCustomBackground();
     let wishLang = L();
+    const QS = window.SidtoQuotes, qList = QS.listFor(f);
+    let qIdx = QS.dailyIndex(f, qList), quote = Object.assign({}, qList[qIdx]);
     let bgUrl = (custom && custom.forId === f.id) ? custom.dataUrl : Data.imageFor(f);
     const tpls = Data.templates("image");
     const colors = [["", "Auto"], ["#FFFFFF", ""], ["#FFE08A", ""], ["#FFD1E8", ""], ["#2B1810", ""]];
@@ -192,6 +194,15 @@
               <button class="btn" id="btnShare">📤 ${esc(t("share"))}</button>
               <button class="btn secondary" id="btnSave">⬇️ ${esc(t("save"))}</button>
             </div>
+          </div>
+          <div class="panel qpanel">
+            <div class="field"><span class="label">✨ ${esc(t("quote_title"))}</span>
+              <textarea id="qText" rows="3" maxlength="160"></textarea>
+              <div class="btn-row"><button class="btn small secondary" id="qPrev">‹</button><button class="btn small" id="qNext">🔄 ${esc(t("quote_next"))}</button><label class="check" style="margin:0"><input type="checkbox" id="qShow" ${prefs.showQuote !== false ? "checked" : ""}> ${esc(t("quote_show"))}</label></div>
+              <small class="muted" id="qSrc"></small></div>
+            <div class="field"><span class="label">🎨 ${esc(t("quote_design"))}</span>
+              <div class="qstyles" id="qStyles">${Object.entries(Poster.QSTYLES).map(([k, v]) => `<button class="qs qs-${k}" data-v="${k}">${esc(v.n)}</button>`).join("")}</div></div>
+            <div class="field"><label for="qY">${esc(t("quote_pos"))}</label><input type="range" id="qY" min="28" max="90" value="${prefs.quoteY || 69}"></div>
           </div>
           <div class="panel">
             <div class="field"><span class="label">${esc(t("template"))}</span>
@@ -222,7 +233,7 @@
     const canvas = $("#posterCanvas");
     let pending = false;
     function opts() {
-      return { bgUrl, deity: Data.isDeity(bgUrl), fallbackUrl: Data.fallbackFor(bgUrl), title: Data.text(f.name, wishLang), wish: Data.text(f.wish, wishLang), name: profile.name, tagline: profile.tagline, photo: profile.photo, prefs, theme };
+      return { bgUrl, deity: Data.isDeity(bgUrl), fallbackUrl: Data.fallbackFor(bgUrl), quote, title: Data.text(f.name, wishLang), wish: Data.text(f.wish, wishLang), name: profile.name, tagline: profile.tagline, photo: profile.photo, prefs, theme };
     }
     function redraw() {
       if (pending) return; pending = true;
@@ -274,6 +285,17 @@
         if (r === "shared") toast(t("shared_ok")); else if (r === "downloaded") toast(t("share_fallback"), 4200);
       } catch (e) { toast(t("export_error")); }
     };
+    function syncQuote() {
+      $("#qText").value = quote.t; $("#qSrc").textContent = quote.src ? "— " + quote.src : "";
+      $all("#qStyles .qs").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === (prefs.quoteStyle || "scroll")));
+    }
+    $("#qNext").onclick = () => { qIdx = (qIdx + 1) % qList.length; quote = Object.assign({}, qList[qIdx]); syncQuote(); redraw(); };
+    $("#qPrev").onclick = () => { qIdx = (qIdx - 1 + qList.length) % qList.length; quote = Object.assign({}, qList[qIdx]); syncQuote(); redraw(); };
+    $("#qText").oninput = e => { quote = { t: e.target.value }; $("#qSrc").textContent = ""; redraw(); };
+    $("#qShow").onchange = e => { prefs.showQuote = e.target.checked; savePrefs(); redraw(); };
+    $all("#qStyles .qs").forEach(b => b.onclick = () => { prefs.quoteStyle = b.dataset.v; savePrefs(); syncQuote(); redraw(); });
+    $("#qY").oninput = e => { prefs.quoteY = Number(e.target.value); redraw(); }; $("#qY").onchange = savePrefs;
+    syncQuote();
     syncPressed(); redraw();
   }
 
@@ -343,6 +365,9 @@
               <label class="check"><input type="checkbox" id="vVoiceFx" checked> ${esc(t("voice_fx"))}</label>
               <small id="vVoiceSt" class="muted">${esc(t("voice_hint"))}</small></div>
             <div class="field"><label for="vVol">🔉 ${esc(t("volume"))}</label><input type="range" id="vVol" min="0" max="100" value="80"></div>
+            <div class="field"><span class="label">✨ ${esc(t("quote_title"))}</span>
+              <div class="btn-row"><button class="btn small" id="vqNext">🔄 ${esc(t("quote_next"))}</button><label class="check" style="margin:0"><input type="checkbox" id="vqShow" ${prefs.showQuote !== false ? "checked" : ""}> ${esc(t("quote_show"))}</label></div>
+              <div class="qstyles" id="vqStyles">${Object.entries(Poster.QSTYLES).map(([k, v]) => `<button class="qs qs-${k}" data-v="${k}">${esc(v.n)}</button>`).join("")}</div></div>
             <div class="field"><span class="label">${esc(t("frame_style"))}</span>
               <div class="seg" id="vFrame"><button data-v="band">🌈 ${esc(t("frame_band"))}</button><button data-v="classic">✨ ${esc(t("frame_classic"))}</button></div></div>
             <div class="field"><label for="vNameY">${esc(t("name_position"))}</label><input type="range" id="vNameY" min="40" max="92" value="${prefs.nameY}"></div>
@@ -364,8 +389,10 @@
     };
     async function applyOverlay() {
       const theme = Data.themeFor(Object.assign({}, f, { templateId: tplId }));
-      await comp.setOverlay({ title: Data.text(f.name, lang), wish: Data.text(f.wish, lang), name: profile.name, tagline: profile.tagline, photo: profile.photo, prefs, theme });
+      if (!vQuote || vQuote._f !== f.id) vQuote = Object.assign({ _f: f.id }, window.SidtoQuotes.pick(f));
+      await comp.setOverlay({ title: Data.text(f.name, lang), wish: Data.text(f.wish, lang), quote: vQuote, name: profile.name, tagline: profile.tagline, photo: profile.photo, prefs, theme });
     }
+    let vQuote = null, vqI = 0;
     let tplSeq = 0;
     function applyTemplate() {
       const seq = ++tplSeq, dt = Data.template(tplId);
@@ -488,6 +515,11 @@
     $("#vOwnMus").onchange = async e => { const fl = e.target.files[0]; if (!fl) return; if (ownMus) URL.revokeObjectURL(ownMus.url); ownMus = { url: URL.createObjectURL(fl), name: fl.name }; musicTouched = true; musicId = "__own"; await comp.userGesture(); applyMusic(); };
     $("#vOwnVid").onchange = e => { const fl = e.target.files[0]; if (!fl) return; if (ownVid) URL.revokeObjectURL(ownVid.url); ownVid = { url: URL.createObjectURL(fl), name: fl.name }; tplId = "__own"; $("#vTpl").value = "__own"; applyTemplate(); applyOverlay(); };
     $all("#vFrame button").forEach(b => b.onclick = () => { prefs.frame = b.dataset.v; syncFrame(); });
+    const syncVq = () => $all("#vqStyles .qs").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === (prefs.quoteStyle || "scroll")));
+    $all("#vqStyles .qs").forEach(b => b.onclick = () => { prefs.quoteStyle = b.dataset.v; syncVq(); comp.t0 = performance.now() - 2000; });
+    $("#vqShow").onchange = e => { prefs.showQuote = e.target.checked; };
+    $("#vqNext").onclick = () => { const L = window.SidtoQuotes.listFor(f); vqI++; vQuote = Object.assign({ _f: f.id }, L[(window.SidtoQuotes.dailyIndex(f, L) + vqI) % L.length]); applyOverlay(); comp.t0 = performance.now() - 2000; };
+    syncVq();
     $("#vVol").oninput = e => comp.setVolume(Number(e.target.value) / 100);
     $("#vNameY").oninput = e => { prefs.nameY = Number(e.target.value); };
     $("#vFont").oninput = e => { prefs.fontSize = Number(e.target.value); };
