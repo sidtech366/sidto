@@ -332,7 +332,7 @@
             <div class="field"><label for="vWish">${esc(t("video_choose"))}</label>
               <select id="vWish">${pub.map(x => `<option value="${esc(x.id)}" ${x.id === (f && f.id) ? "selected" : ""}>${todays.includes(x.id) ? "⭐ " : ""}${esc(Data.text(x.name, lang))}</option>`).join("")}</select></div>
             <div class="field"><label for="vTpl">${esc(t("video_template"))}</label>
-              <select id="vTpl">${dvs.length ? `<optgroup label="🙏 ${esc(t("deity_group"))}">${dvs.map(v => `<option value="${esc(v.id)}" ${v.id === tplId ? "selected" : ""}>🖼️ ${esc(v.name)}</option>`).join("")}</optgroup>` : ""}<optgroup label="🎞️ ${esc(t("video_group"))}">${vids.map(v => `<option value="${esc(v.id)}" ${v.id === tplId ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</optgroup><option value="__stock" ${CFG.pixabayKey ? "" : "hidden disabled"}>${esc(t("stock_video"))}</option><option value="__own">${esc(t("own_video"))}</option></select><input type="file" id="vOwnVid" accept="video/*" hidden>
+              <select id="vTpl">${dvs.length ? `<optgroup label="🙏 ${esc(t("deity_group"))}">${dvs.map(v => `<option value="${esc(v.id)}" ${v.id === tplId ? "selected" : ""}>🖼️ ${esc(v.name)}</option>`).join("")}</optgroup>` : ""}<optgroup label="🎞️ ${esc(t("video_group"))}">${vids.map(v => `<option value="${esc(v.id)}" ${v.id === tplId ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</optgroup><option value="__stock" ${(CFG.pexelsKey || CFG.pixabayKey) ? "" : "hidden disabled"}>${esc(t("stock_video"))}</option><option value="__own">${esc(t("own_video"))}</option></select><input type="file" id="vOwnVid" accept="video/*" hidden>
               <div id="vStock" hidden></div>
               <small id="vLicense"></small></div>
             <div class="field"><label for="vMusic">🎵 ${esc(t("music"))}</label>
@@ -395,24 +395,35 @@
     function syncLen() { $all("#vLen button").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.v) === seconds)); }
     function syncPlayBtn() { const pb = $("#vPlay"); if (!pb) return; pb.innerHTML = vEl.paused ? "▶️ " + esc(t("play_music")) : "⏸️ " + esc(t("pause")); }
 
-    /* 🎞️ Pixabay — मुफ़्त, कॉपीराइट-फ्री असली वीडियो (Pixabay Content License) */
+    /* 🎞️ Pexels / Pixabay — मुफ़्त, कॉपीराइट-फ्री असली वीडियो */
     async function stockSearch(q) {
       const box = $("#vStock"); box.hidden = false;
       q = q || f.stockQuery || (Data.text(f.deity, "en") || "diya temple");
       box.innerHTML = `<div class="stock-bar"><input id="vStockQ" value="${esc(q)}"><button class="btn small" id="vStockGo">🔎</button></div><p class="small muted">⏳</p>`;
       $("#vStockGo").onclick = () => stockSearch($("#vStockQ").value.trim());
-      const key = "sidto.px." + q.toLowerCase();
+      const key = "sidto.px." + (CFG.pexelsKey ? "pe." : "") + q.toLowerCase();
       let hits = null;
       try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c && Date.now() - c.at < 864e5) hits = c.hits; } catch (e) {}
       if (!hits) {
         try {
-          const r = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(CFG.pixabayKey)}&q=${encodeURIComponent(q)}&per_page=12&safesearch=true`);
-          const j = await r.json(); hits = (j.hits || []).map(h => ({ id: h.id, url: (h.videos.medium || h.videos.small || h.videos.tiny).url, th: (h.videos.tiny && h.videos.tiny.thumbnail) || (h.videos.small && h.videos.small.thumbnail) || "", by: h.user, page: h.pageURL }));
+          if (CFG.pexelsKey) {          // Pexels — मुफ़्त, कॉपीराइट-फ्री (Pexels License)
+            const r = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&per_page=15&orientation=portrait`, { headers: { Authorization: CFG.pexelsKey } });
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            const j = await r.json();
+            hits = (j.videos || []).map(v => {
+              const fs = (v.video_files || []).filter(x => /mp4/.test(x.file_type || "") && x.link);
+              const pick = fs.filter(x => (x.width || 0) >= 480 && (x.width || 0) <= 1080).sort((a, b) => (a.width || 0) - (b.width || 0))[0] || fs[0];
+              return pick ? { id: v.id, url: pick.link, th: v.image || "", by: (v.user && v.user.name) || "Pexels", src: "Pexels" } : null;
+            }).filter(Boolean);
+          } else {
+            const r = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(CFG.pixabayKey)}&q=${encodeURIComponent(q)}&per_page=12&safesearch=true`);
+            const j = await r.json(); hits = (j.hits || []).map(h => ({ id: h.id, url: (h.videos.medium || h.videos.small || h.videos.tiny).url, th: (h.videos.tiny && h.videos.tiny.thumbnail) || (h.videos.small && h.videos.small.thumbnail) || "", by: h.user, src: "Pixabay" }));
+          }
           try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), hits })); } catch (e) {}
         } catch (e) { box.querySelector("p").textContent = "⚠️ " + t("stock_error"); return; }
       }
-      box.querySelector("p").outerHTML = hits.length ? `<div class="stock-grid">${hits.map((h, i) => `<button data-i="${i}" style="background-image:url('${esc(h.th)}')" aria-label="video ${i + 1}"></button>`).join("")}</div><p class="small muted">Pixabay — ${esc(t("stock_note"))}</p>` : `<p class="small muted">${esc(t("stock_none"))}</p>`;
-      $all("#vStock .stock-grid button").forEach(b => b.onclick = () => { const h = hits[+b.dataset.i]; stock = { url: h.url, name: "Pixabay — " + h.by }; tplId = "__stock"; $("#vTpl").value = "__stock"; applyTemplate(); applyOverlay(); });
+      box.querySelector("p").outerHTML = hits.length ? `<div class="stock-grid">${hits.map((h, i) => `<button data-i="${i}" style="background-image:url('${esc(h.th)}')" aria-label="video ${i + 1}"></button>`).join("")}</div><p class="small muted">${CFG.pexelsKey ? 'Videos provided by <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>' : "Pixabay"} — ${esc(t("stock_note"))}</p>` : `<p class="small muted">${esc(t("stock_none"))}</p>`;
+      $all("#vStock .stock-grid button").forEach(b => b.onclick = () => { const h = hits[+b.dataset.i]; stock = { url: h.url, name: (h.src || "Pixabay") + " — " + h.by }; tplId = "__stock"; $("#vTpl").value = "__stock"; applyTemplate(); applyOverlay(); });
     }
 
     /* 🎙️ अपनी आवाज़ — रिकॉर्ड या फ़ाइल; फ़ोन में ही सेव (sidto.voice) */

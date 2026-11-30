@@ -35,6 +35,9 @@ window.SIDTO_CONFIG = {
   // Not available in the first prototype. Leave empty.
   imageSaveUrl: "",
 
+  // 🎞️ Pexels API key (मुफ़्त — pexels.com/api पर लॉगिन करके फ़ॉर्म भरते ही मिलती है)। यह हो तो यही चलेगा।
+  pexelsKey: "",
+
   // 🎞️ Pixabay API key (मुफ़्त — pixabay.com/api/docs पर लॉगिन करके मिलती है)।
   // खाली हो तो "असली वीडियो (Pixabay)" विकल्प छिपा रहता है।
   pixabayKey: "",
