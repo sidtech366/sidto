@@ -369,6 +369,7 @@
   function drawQuote(ctx, o, w, h, t) {
     const p = o.prefs || {}, q = o.quote;
     if (!q || !q.t || p.showQuote === false) return;
+    if (o.muhurat && o.muhurat.rows && o.muhurat.rows.length && p.showMuhurat !== false) return;   // मुहूर्त वाले दिन कोट की जगह मुहूर्त
     const S = QSTYLES[p.quoteStyle] || QSTYLES.scroll, s = w / W;
     let a = 1, dy = 0;
     if (t != null) { const k = Math.min(1, Math.max(0, (t - .9) / .9)); a = k; dy = (1 - (1 - Math.pow(1 - k, 3))) * 40 * s; }
@@ -385,6 +386,48 @@
     ctx.font = `${S.wt} ${fs}px ${S.f}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     lines.forEach((l, i) => { ctx.save(); ctx.font = `${S.wt} ${fs}px ${S.f}`; S.text(ctx, l, w / 2, y + py + lh * (i + .5), fs, s, i); ctx.restore(); });
     if (q.src) { ctx.font = `600 ${srcFs}px "Mukta", sans-serif`; ctx.fillStyle = S.src; ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 4 * s; ctx.fillText("— " + q.src, w / 2, y + py + lines.length * lh + srcFs * .75); }
+    ctx.restore();
+  }
+
+  /* 🕉️ मुहूर्त पट्टिका — तिथि, पूजा-मुहूर्त, पारण (नाम-पट्टी के ठीक ऊपर) */
+  function drawMuhurat(ctx, o, w, h, t) {
+    const M = o.muhurat, p = o.prefs || {};
+    if (!M || !M.rows || !M.rows.length || p.showMuhurat === false) return;
+    const s = w / W;
+    let a = 1, dy = 0;
+    if (t != null) { const k = Math.min(1, Math.max(0, (t - 1.1) / .8)); a = k; dy = (1 - (1 - Math.pow(1 - k, 3))) * 50 * s; }
+    if (a <= 0) return;
+    const pw = w * .88, x = (w - pw) / 2, hh = 58 * s, rh = 62 * s, fh = 36 * s, pad = 10 * s;
+    const ph = hh + M.rows.length * rh + fh + pad;
+    const bottom = bandTopFor(o, w, h) - 8 * s + dy, y = bottom - ph;
+    ctx.save(); ctx.globalAlpha *= a;
+    // पैनल
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 26 * s; ctx.shadowOffsetY = 8 * s;
+    const g = ctx.createLinearGradient(0, y, 0, y + ph); g.addColorStop(0, "rgba(92,10,30,.95)"); g.addColorStop(1, "rgba(40,4,16,.95)");
+    roundRect(ctx, x, y, pw, ph, 20 * s); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+    ctx.lineWidth = 4 * s; ctx.strokeStyle = goldGradient(ctx, x, y, x + pw, y + ph); roundRect(ctx, x + 5 * s, y + 5 * s, pw - 10 * s, ph - 10 * s, 16 * s); ctx.stroke();
+    // शीर्ष पट्टी
+    ctx.save(); roundRect(ctx, x + 5 * s, y + 5 * s, pw - 10 * s, hh, 16 * s); ctx.clip();
+    const hg = ctx.createLinearGradient(x, 0, x + pw, 0); hg.addColorStop(0, "#FF7A00"); hg.addColorStop(.55, "#E8175D"); hg.addColorStop(1, "#9B1B4B");
+    ctx.fillStyle = hg; ctx.fillRect(x, y, pw, hh + 5 * s); ctx.restore();
+    ctx.textBaseline = "middle"; ctx.textAlign = "center";
+    const head = "🕉️ शुभ मुहूर्त • " + M.date;
+    const hf = fitFont(ctx, head, '"Mukta", sans-serif', 800, 31 * s, pw - 50 * s, 12);
+    ctx.font = `800 ${hf}px "Mukta", sans-serif`; ctx.fillStyle = "#FFFFFF"; ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 4 * s;
+    ctx.fillText(head, w / 2, y + 5 * s + hh / 2); ctx.shadowColor = "transparent";
+    // पंक्तियाँ
+    M.rows.forEach((r, i) => {
+      const ry = y + 5 * s + hh + rh * i + rh / 2 + pad / 2;
+      if (i) { ctx.save(); ctx.setLineDash([6 * s, 6 * s]); ctx.strokeStyle = "rgba(255,217,90,.35)"; ctx.lineWidth = 1.5 * s; ctx.beginPath(); ctx.moveTo(x + 26 * s, ry - rh / 2); ctx.lineTo(x + pw - 26 * s, ry - rh / 2); ctx.stroke(); ctx.restore(); }
+      const lw = pw * .46 - 30 * s, vw = pw * .54 - 30 * s;
+      ctx.textAlign = "left"; const lf = fitFont(ctx, r[0], '"Mukta", sans-serif', 600, 29 * s, lw, 11);
+      ctx.font = `600 ${lf}px "Mukta", sans-serif`; ctx.fillStyle = "#FFEFD0"; ctx.fillText(r[0], x + 26 * s, ry);
+      ctx.textAlign = "right"; const vf = fitFont(ctx, r[1], '"Mukta", sans-serif', 800, 31 * s, vw, 11);
+      ctx.font = `800 ${vf}px "Mukta", sans-serif`; ctx.fillStyle = "#FFD95A"; ctx.fillText(r[1], x + pw - 26 * s, ry);
+    });
+    // नीचे स्थान
+    ctx.textAlign = "center"; ctx.font = `600 ${Math.max(10, 20 * s)}px "Mukta", sans-serif`; ctx.fillStyle = "rgba(255,233,168,.85)";
+    ctx.fillText("📍 " + M.place + " • " + M.mode + " अनुसार", w / 2, y + ph - fh / 2 - 4 * s);
     ctx.restore();
   }
 
@@ -488,6 +531,7 @@
     drawScrims(ctx, W, H, o.prefs);
     drawTitleBlock(ctx, o, W, H);
     drawQuote(ctx, o, W, H, null);
+    drawMuhurat(ctx, o, W, H, null);
     drawUser(ctx, Object.assign({}, o, { photoImg }), W, H);
     return { bgLoaded: !!bg };
   }
@@ -518,5 +562,5 @@
     return "downloaded";
   }
 
-  window.SidtoPoster = { W, H, render, loadImage, ensureFonts, drawCover, drawIdentity, drawUser, drawDeityScene, drawQuote, QSTYLES, drawTitleBlock, drawScrims, drawBrand, canvasToBlob, download, shareOrDownload };
+  window.SidtoPoster = { W, H, render, loadImage, ensureFonts, drawCover, drawIdentity, drawUser, drawDeityScene, drawQuote, drawMuhurat, QSTYLES, drawTitleBlock, drawScrims, drawBrand, canvasToBlob, download, shareOrDownload };
 })();

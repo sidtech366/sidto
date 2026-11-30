@@ -311,3 +311,16 @@ html.in-av .app-header { padding-top: 8px; }
 .qs-neon { background: #12002a; color: #FF5BD8; text-shadow: 0 0 6px #FF3DCF; font-family: "Khand", var(--font-body); }
 .qs-sticker { background: #FFE600; color: #E8175D; font-weight: 900; }
 .qs-temple { background: linear-gradient(#6E0E22, #3A0614); color: #FFF3D1; box-shadow: inset 0 0 0 2px #FFD95A; font-family: "Kalam", var(--font-body); }
+
+/* v7 — मुहूर्त */
+.mu-box { background: linear-gradient(120deg, #FFF4E0, #FFE9F0); border: 1px solid #F6C9A6; border-radius: 14px; padding: 10px 12px; }
+.mu-list { margin: 8px 0 6px; display: grid; gap: 4px; }
+.mu-list div { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; border-bottom: 1px dashed #F0D3B0; padding-bottom: 3px; }
+.mu-list b { color: #9B1B4B; white-space: nowrap; }
+.avp-wrap { position: relative; }
+.avp-sug { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40; background: #fff; border: 1px solid #e6cf9f; border-radius: 12px; max-height: 300px; overflow: auto; box-shadow: 0 16px 36px -12px #6b141877; }
+.avp-sug.open { display: block; }
+.avp-it { display: flex; gap: 9px; padding: 10px 12px; cursor: pointer; border-bottom: 1px solid #f3e6c9; }
+.avp-it.act, .avp-it:hover { background: #fdecd2; }
+.avp-it i { font-style: normal; color: #E8590C; font-size: 13px; margin-left: 4px; } .avp-it small { display: block; color: #7A6355; font-size: 12px; }
+.avp-empty { padding: 10px 12px; color: #7A6355; font-size: 13px; }

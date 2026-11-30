@@ -85,6 +85,7 @@
     tplByUrl(url) { return (dataset.templates || []).find(t => t.url === url) || null; },
     isDeity(url) { const t = this.tplByUrl(url); return !!(t && t.kind === "deity"); },
     fallbackFor(url) { const t = this.tplByUrl(url), fb = t && t.fallback && this.template(t.fallback); return fb ? fb.url : ""; },
+    muhuratFor(f) { try { return window.SidtoAutoCal ? window.SidtoAutoCal.muhurat(f) : null; } catch (e) { return null; } },
     deityTemplates() { return this.templates("image").filter(t => t.kind === "deity"); },
     themeFor(f) {
       const tpl = this.template(f.templateId) || {};

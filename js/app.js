@@ -84,7 +84,7 @@
     try {
       const c = document.createElement("canvas");
       const bu = Data.imageFor(f);
-      await Poster.render(c, { bgUrl: bu, deity: Data.isDeity(bu), fallbackUrl: Data.fallbackFor(bu), quote: window.SidtoQuotes.pick(f), title: Data.text(f.name, lang), wish: Data.text(f.wish, lang), name: p.name, tagline: p.tagline, photo: p.photo, prefs: Store.getPosterPrefs(), theme: Data.themeFor(f) });
+      await Poster.render(c, { bgUrl: bu, deity: Data.isDeity(bu), fallbackUrl: Data.fallbackFor(bu), quote: window.SidtoQuotes.pick(f), muhurat: Data.muhuratFor(f), title: Data.text(f.name, lang), wish: Data.text(f.wish, lang), name: p.name, tagline: p.tagline, photo: p.photo, prefs: Store.getPosterPrefs(), theme: Data.themeFor(f) });
       const blob = await Poster.canvasToBlob(c);
       const r = await Poster.shareOrDownload(blob, `sidto-${f.id}.jpg`, Data.text(f.name, lang));
       if (r === "shared") toast(t("shared_ok")); else if (r === "downloaded") toast(t("share_fallback"), 4200);
@@ -179,6 +179,7 @@
     let wishLang = L();
     const QS = window.SidtoQuotes, qList = QS.listFor(f);
     let qIdx = QS.dailyIndex(f, qList), quote = Object.assign({}, qList[qIdx]);
+    const muh = Data.muhuratFor(f);
     let bgUrl = (custom && custom.forId === f.id) ? custom.dataUrl : Data.imageFor(f);
     const tpls = Data.templates("image");
     const colors = [["", "Auto"], ["#FFFFFF", ""], ["#FFE08A", ""], ["#FFD1E8", ""], ["#2B1810", ""]];
@@ -196,6 +197,9 @@
             </div>
           </div>
           <div class="panel qpanel">
+            ${muh ? `<div class="field mu-box"><label class="check" style="margin:0"><input type="checkbox" id="muShow" ${prefs.showMuhurat !== false ? "checked" : ""}> 🕉️ <b>${esc(t("mu_show"))}</b></label>
+              <div class="mu-list">${muh.rows.map(r => `<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("")}</div>
+              <small class="muted">📍 ${esc(muh.place)} • ${esc(muh.mode)} — <a href="#/profile">${esc(t("mu_city"))}</a> • ${esc(t("mu_note"))}</small></div>` : ""}
             <div class="field"><span class="label">✨ ${esc(t("quote_title"))}</span>
               <textarea id="qText" rows="3" maxlength="160"></textarea>
               <div class="btn-row"><button class="btn small secondary" id="qPrev">‹</button><button class="btn small" id="qNext">🔄 ${esc(t("quote_next"))}</button><label class="check" style="margin:0"><input type="checkbox" id="qShow" ${prefs.showQuote !== false ? "checked" : ""}> ${esc(t("quote_show"))}</label></div>
@@ -233,7 +237,7 @@
     const canvas = $("#posterCanvas");
     let pending = false;
     function opts() {
-      return { bgUrl, deity: Data.isDeity(bgUrl), fallbackUrl: Data.fallbackFor(bgUrl), quote, title: Data.text(f.name, wishLang), wish: Data.text(f.wish, wishLang), name: profile.name, tagline: profile.tagline, photo: profile.photo, prefs, theme };
+      return { bgUrl, deity: Data.isDeity(bgUrl), fallbackUrl: Data.fallbackFor(bgUrl), quote, muhurat: muh, title: Data.text(f.name, wishLang), wish: Data.text(f.wish, wishLang), name: profile.name, tagline: profile.tagline, photo: profile.photo, prefs, theme };
     }
     function redraw() {
       if (pending) return; pending = true;
@@ -293,6 +297,7 @@
     $("#qPrev").onclick = () => { qIdx = (qIdx - 1 + qList.length) % qList.length; quote = Object.assign({}, qList[qIdx]); syncQuote(); redraw(); };
     $("#qText").oninput = e => { quote = { t: e.target.value }; $("#qSrc").textContent = ""; redraw(); };
     $("#qShow").onchange = e => { prefs.showQuote = e.target.checked; savePrefs(); redraw(); };
+    if ($("#muShow")) $("#muShow").onchange = e => { prefs.showMuhurat = e.target.checked; savePrefs(); redraw(); };
     $all("#qStyles .qs").forEach(b => b.onclick = () => { prefs.quoteStyle = b.dataset.v; savePrefs(); syncQuote(); redraw(); });
     $("#qY").oninput = e => { prefs.quoteY = Number(e.target.value); redraw(); }; $("#qY").onchange = savePrefs;
     syncQuote();
@@ -365,6 +370,7 @@
               <label class="check"><input type="checkbox" id="vVoiceFx" checked> ${esc(t("voice_fx"))}</label>
               <small id="vVoiceSt" class="muted">${esc(t("voice_hint"))}</small></div>
             <div class="field"><label for="vVol">🔉 ${esc(t("volume"))}</label><input type="range" id="vVol" min="0" max="100" value="80"></div>
+            <label class="check"><input type="checkbox" id="vMuShow" ${prefs.showMuhurat !== false ? "checked" : ""}> 🕉️ ${esc(t("mu_show"))} <small class="muted">(${esc(t("mu_when"))})</small></label>
             <div class="field"><span class="label">✨ ${esc(t("quote_title"))}</span>
               <div class="btn-row"><button class="btn small" id="vqNext">🔄 ${esc(t("quote_next"))}</button><label class="check" style="margin:0"><input type="checkbox" id="vqShow" ${prefs.showQuote !== false ? "checked" : ""}> ${esc(t("quote_show"))}</label></div>
               <div class="qstyles" id="vqStyles">${Object.entries(Poster.QSTYLES).map(([k, v]) => `<button class="qs qs-${k}" data-v="${k}">${esc(v.n)}</button>`).join("")}</div></div>
@@ -390,7 +396,7 @@
     async function applyOverlay() {
       const theme = Data.themeFor(Object.assign({}, f, { templateId: tplId }));
       if (!vQuote || vQuote._f !== f.id) vQuote = Object.assign({ _f: f.id }, window.SidtoQuotes.pick(f));
-      await comp.setOverlay({ title: Data.text(f.name, lang), wish: Data.text(f.wish, lang), quote: vQuote, name: profile.name, tagline: profile.tagline, photo: profile.photo, prefs, theme });
+      await comp.setOverlay({ title: Data.text(f.name, lang), wish: Data.text(f.wish, lang), quote: vQuote, muhurat: Data.muhuratFor(f), name: profile.name, tagline: profile.tagline, photo: profile.photo, prefs, theme });
     }
     let vQuote = null, vqI = 0;
     let tplSeq = 0;
@@ -518,6 +524,7 @@
     const syncVq = () => $all("#vqStyles .qs").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === (prefs.quoteStyle || "scroll")));
     $all("#vqStyles .qs").forEach(b => b.onclick = () => { prefs.quoteStyle = b.dataset.v; syncVq(); comp.t0 = performance.now() - 2000; });
     $("#vqShow").onchange = e => { prefs.showQuote = e.target.checked; };
+    $("#vMuShow").onchange = e => { prefs.showMuhurat = e.target.checked; comp.t0 = performance.now() - 2500; };
     $("#vqNext").onclick = () => { const L = window.SidtoQuotes.listFor(f); vqI++; vQuote = Object.assign({ _f: f.id }, L[(window.SidtoQuotes.dailyIndex(f, L) + vqI) % L.length]); applyOverlay(); comp.t0 = performance.now() - 2000; };
     syncVq();
     $("#vVol").oninput = e => comp.setVolume(Number(e.target.value) / 100);
@@ -692,6 +699,7 @@
           </div></div>
         <div class="field"><label for="pName">${esc(t("display_name"))}</label><input type="text" id="pName" maxlength="40" value="${esc(p.name)}" data-i18n-ph="name_placeholder" autocomplete="name"></div>
         <div class="field"><label for="pTag">${esc(t("tagline_label"))}</label><input type="text" id="pTag" maxlength="50" value="${esc(p.tagline)}" data-i18n-ph="tagline_placeholder"></div>
+        <div class="field"><label for="pCity">🕉️ ${esc(t("mu_place"))}</label><input type="text" id="pCity" autocomplete="off" value="${esc((window.AVPlaces && window.AVPlaces.load().name) || "वाराणसी")}"><small class="muted">${esc(t("mu_place_hint"))}</small></div>
         <div class="field"><label for="pRegion">${esc(t("region"))}</label>
           <select id="pRegion"><option value="">${esc(t("region_all"))}</option>${regions.map(r => `<option ${r === p.region ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div>
         <div class="field"><label for="pLang">${esc(t("language"))}</label>
@@ -706,6 +714,7 @@
     window.I18N.apply(view);
 
     let photo = p.photo;
+    if (window.AVPlaces && $("#pCity")) window.AVPlaces.mount($("#pCity"), pl => { window.AVPlaces.save(pl); toast("📍 " + pl.name + " — " + t("mu_saved")); setTimeout(() => location.reload(), 900); });
     $("#pPhoto").onchange = async e => {
       const file = e.target.files[0]; if (!file) return;
       try {
