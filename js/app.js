@@ -94,6 +94,28 @@
   function emptyBox(msg, icon) { return `<div class="empty"><div class="ic">${icon || "🪔"}</div><p>${esc(msg)}</p></div>`; }
   function skeletonGrid(n) { return `<div class="grid">${Array.from({ length: n || 4 }, () => '<div class="skeleton sk-card"></div>').join("")}</div>`; }
 
+  /* ================= AUTO (Astro Vikass ऐप का "आज का पर्व" पॉपअप) =================
+     ऐप इसे छिपे iframe में #/auto से खोलता है: आज का पर्व हो तो उसका बैनर (नाम-फ़ोटो, देवता, मुहूर्त सहित)
+     बनाकर ऐप को भेजते हैं — {sidtoBanner:{id, title, img}}; पर्व न हो तो {sidtoBanner:{none:1}} */
+  let autoDone = false;
+  async function renderAuto() {
+    view.innerHTML = "";
+    if (autoDone) return; autoDone = true;
+    const send = m => { try { window.parent.postMessage({ sidtoBanner: m }, "*"); } catch (e) {} };
+    try {
+      const BR = window.SidtoBridge;
+      for (let i = 0; i < 30 && BR && BR.inApp && !BR.linked; i++) await new Promise(r => setTimeout(r, 100));   // प्रोफ़ाइल आने दें
+      const today = D.today(), items = Data.itemsForDay(today, region()).filter(f => f.recurrence === "once");
+      const f = items.find(x => x.category === "festival") || items.find(x => x.auto) || items[0];
+      if (!f) return send({ none: 1 });
+      const p = Store.getProfile(), lang = L(), bu = Data.imageFor(f), c = document.createElement("canvas");
+      await Poster.render(c, { bgUrl: bu, deity: Data.isDeity(bu), fallbackUrl: Data.fallbackFor(bu), quote: window.SidtoQuotes.pick(f), muhurat: Data.muhuratFor(f),
+        title: Data.text(f.name, lang), wish: Data.text(f.wish, lang), name: p.name, tagline: p.tagline, photo: p.photo, prefs: Store.getPosterPrefs(), theme: Data.themeFor(f) });
+      const sm = document.createElement("canvas"); sm.width = 720; sm.height = 900; sm.getContext("2d").drawImage(c, 0, 0, 720, 900);
+      send({ id: f.id, title: Data.text(f.name, lang), date: today, img: sm.toDataURL("image/jpeg", .86) });
+    } catch (e) { send({ none: 1, err: String(e && e.message || e) }); }
+  }
+
   /* ================= HOME ================= */
   function renderHome() {
     const lang = L(), today = D.today(), reg = region();
@@ -767,6 +789,7 @@
       else if (name === "video") renderVideo(arg ? decodeURIComponent(arg) : "");
       else if (name === "create") renderCreate();
       else if (name === "profile") renderProfile();
+      else if (name === "auto") renderAuto();
       else renderHome();
     } catch (e) {
       console.error(e);
