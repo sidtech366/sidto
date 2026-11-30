@@ -76,7 +76,9 @@
     /* Image shown for a record: an admin/AI image if set, else its template. */
     imageFor(f) {
       if (f.imageUrl) return f.imageUrl;
-      const tpl = this.template(f.templateId);
+      let tpl = this.template(f.templateId);
+      // एक ही देवता के दो चित्र हों तो दिन बदलने पर दूसरा (रोज़ नया रूप)
+      if (tpl && tpl.alt && this.template(tpl.alt) && Math.floor((Date.now() + 198e5) / 864e5) % 2) tpl = this.template(tpl.alt);
       if (tpl && tpl.active !== false) return tpl.url;
       const first = this.templates("image")[0];
       return first ? first.url : "";

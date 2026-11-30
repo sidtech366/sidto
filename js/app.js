@@ -206,6 +206,8 @@
               <small class="muted" id="qSrc"></small></div>
             <div class="field"><span class="label">🎨 ${esc(t("quote_design"))}</span>
               <div class="qstyles" id="qStyles">${Object.entries(Poster.QSTYLES).map(([k, v]) => `<button class="qs qs-${k}" data-v="${k}">${esc(v.n)}</button>`).join("")}</div></div>
+            <div class="field"><span class="label">🌈 ${esc(t("pal_title"))}</span>
+              <div class="pals" id="pals">${Poster.PALETTES.map((pl, i) => `<button class="pal" data-i="${i}" title="${esc(pl.n)}" style="background:linear-gradient(135deg,${pl.band.join(",")})"></button>`).join("")}</div><small class="muted">${esc(t("pal_hint"))}</small></div>
             <div class="field"><label for="qY">${esc(t("quote_pos"))}</label><input type="range" id="qY" min="28" max="90" value="${prefs.quoteY || 69}"></div>
           </div>
           <div class="panel">
@@ -291,14 +293,16 @@
     };
     function syncQuote() {
       $("#qText").value = quote.t; $("#qSrc").textContent = quote.src ? "— " + quote.src : "";
-      $all("#qStyles .qs").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === (prefs.quoteStyle || "scroll")));
+      $all("#qStyles .qs").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === Poster.styleOf(prefs)));
+      $all("#pals .pal").forEach(b => b.setAttribute("aria-pressed", +b.dataset.i === Poster.palIndex(prefs)));
     }
     $("#qNext").onclick = () => { qIdx = (qIdx + 1) % qList.length; quote = Object.assign({}, qList[qIdx]); syncQuote(); redraw(); };
     $("#qPrev").onclick = () => { qIdx = (qIdx - 1 + qList.length) % qList.length; quote = Object.assign({}, qList[qIdx]); syncQuote(); redraw(); };
     $("#qText").oninput = e => { quote = { t: e.target.value }; $("#qSrc").textContent = ""; redraw(); };
     $("#qShow").onchange = e => { prefs.showQuote = e.target.checked; savePrefs(); redraw(); };
     if ($("#muShow")) $("#muShow").onchange = e => { prefs.showMuhurat = e.target.checked; savePrefs(); redraw(); };
-    $all("#qStyles .qs").forEach(b => b.onclick = () => { prefs.quoteStyle = b.dataset.v; savePrefs(); syncQuote(); redraw(); });
+    $all("#qStyles .qs").forEach(b => b.onclick = () => { prefs.quoteStyle = b.dataset.v; prefs.qsDay = Poster.dayNo(); savePrefs(); syncQuote(); redraw(); });
+    $all("#pals .pal").forEach(b => b.onclick = () => { prefs.palette = +b.dataset.i; prefs.palDay = Poster.dayNo(); savePrefs(); syncQuote(); redraw(); });
     $("#qY").oninput = e => { prefs.quoteY = Number(e.target.value); redraw(); }; $("#qY").onchange = savePrefs;
     syncQuote();
     syncPressed(); redraw();
@@ -521,8 +525,8 @@
     $("#vOwnMus").onchange = async e => { const fl = e.target.files[0]; if (!fl) return; if (ownMus) URL.revokeObjectURL(ownMus.url); ownMus = { url: URL.createObjectURL(fl), name: fl.name }; musicTouched = true; musicId = "__own"; await comp.userGesture(); applyMusic(); };
     $("#vOwnVid").onchange = e => { const fl = e.target.files[0]; if (!fl) return; if (ownVid) URL.revokeObjectURL(ownVid.url); ownVid = { url: URL.createObjectURL(fl), name: fl.name }; tplId = "__own"; $("#vTpl").value = "__own"; applyTemplate(); applyOverlay(); };
     $all("#vFrame button").forEach(b => b.onclick = () => { prefs.frame = b.dataset.v; syncFrame(); });
-    const syncVq = () => $all("#vqStyles .qs").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === (prefs.quoteStyle || "scroll")));
-    $all("#vqStyles .qs").forEach(b => b.onclick = () => { prefs.quoteStyle = b.dataset.v; syncVq(); comp.t0 = performance.now() - 2000; });
+    const syncVq = () => $all("#vqStyles .qs").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === Poster.styleOf(prefs)));
+    $all("#vqStyles .qs").forEach(b => b.onclick = () => { prefs.quoteStyle = b.dataset.v; prefs.qsDay = Poster.dayNo(); syncVq(); comp.t0 = performance.now() - 2000; });
     $("#vqShow").onchange = e => { prefs.showQuote = e.target.checked; };
     $("#vMuShow").onchange = e => { prefs.showMuhurat = e.target.checked; comp.t0 = performance.now() - 2500; };
     $("#vqNext").onclick = () => { const L = window.SidtoQuotes.listFor(f); vqI++; vQuote = Object.assign({ _f: f.id }, L[(window.SidtoQuotes.dailyIndex(f, L) + vqI) % L.length]); applyOverlay(); comp.t0 = performance.now() - 2000; };
@@ -776,7 +780,9 @@
   }
   document.querySelectorAll(".lang-toggle button").forEach(b => b.onclick = () => { window.I18N.set(b.dataset.lang); syncLangButtons(); route(); });
 
+  function dailyVars() { try { const pl = Poster.PALETTES[Poster.palIndex(Store.getPosterPrefs())], r = document.documentElement.style; r.setProperty("--b1", pl.band[0]); r.setProperty("--b2", pl.band[1]); r.setProperty("--b3", pl.band[2]); } catch (e) {} }
   async function boot() {
+    dailyVars();
     loadState = "loading"; route();
     try { await Data.load(); loadState = "ready"; }
     catch (e) { loadState = "error"; loadError = e.message || String(e); }

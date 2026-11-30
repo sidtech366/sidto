@@ -209,12 +209,34 @@
   }
 
 
+  /* 🎨 रोज़ बदलते रंग व डिज़ाइन — हर दिन अलग रंग-योजना व अलग कोट-डिज़ाइन (यूज़र उस दिन के लिए बदल भी सकता है) */
+  const PALETTES = [
+    { n: "केसरिया-गुलाबी", band: ["#FF7A00", "#E8175D", "#6A1FD1"], ray: "255,214,120", head: ["#FF7A00", "#E8175D", "#9B1B4B"], panel: ["92,10,30", "40,4,16"] },
+    { n: "शाही नीला", band: ["#1E3A8A", "#2563EB", "#06B6D4"], ray: "160,215,255", head: ["#1E40AF", "#0284C7", "#0891B2"], panel: ["14,30,80", "6,14,40"] },
+    { n: "पन्ना हरा", band: ["#065F46", "#059669", "#D4A017"], ray: "200,255,190", head: ["#047857", "#10B981", "#B8860B"], panel: ["6,60,44", "2,28,20"] },
+    { n: "लाल-सुनहरा", band: ["#7F1D1D", "#DC2626", "#F59E0B"], ray: "255,195,95", head: ["#991B1B", "#DC2626", "#D97706"], panel: ["90,10,10", "40,4,4"] },
+    { n: "राजसी बैंगनी", band: ["#4C1D95", "#7C3AED", "#DB2777"], ray: "232,185,255", head: ["#5B21B6", "#7C3AED", "#C026D3"], panel: ["50,16,90", "22,6,44"] },
+    { n: "सूर्यास्त", band: ["#C2410C", "#F97316", "#EAB308"], ray: "255,222,125", head: ["#C2410C", "#EA580C", "#CA8A04"], panel: ["100,36,6", "46,16,2"] },
+    { n: "कमल गुलाबी", band: ["#831843", "#DB2777", "#F472B6"], ray: "255,205,232", head: ["#9D174D", "#DB2777", "#EC4899"], panel: ["90,12,50", "40,4,24"] }
+  ];
+  const dayNo = () => Math.floor((Date.now() + 5.5 * 36e5) / 864e5);
+  const QKEYS = ["scroll", "ribbon", "gold", "glass", "neon", "sticker", "temple"];
+  function palIndex(p) { const d = dayNo(); return p && p.palDay === d && p.palette >= 0 && p.palette < PALETTES.length ? p.palette : (d * 3 + 1) % PALETTES.length; }
+  function palOf(p) { return PALETTES[palIndex(p)]; }
+  function styleOf(p) { const d = dayNo(); return p && p.qsDay === d && p.quoteStyle ? p.quoteStyle : QKEYS[d % QKEYS.length]; }
+
   /* 🙏 देवता-दृश्य: पीछे उसी चित्र की धुंधली-गहरी परत, घूमती सुनहरी किरणें, बीच में सुनहरे फ्रेम में चित्र,
      ऊपर उड़ते सुनहरे कण। t (सेकंड) से वीडियो में धीमा ज़ूम (Ken Burns) व कणों की गति। */
   function bandTopFor(o, w, h) {
     const p = (o && o.prefs) || {}, s = w / W;
     if (p.frame === "classic") return h * ((p.nameY || 85) / 100) - 100 * s;
     return h - Math.round(Math.max(170, Math.min(230, (p.fontSize || 64) * 2.6)) * s) - 24 * s;
+  }
+  /* साधे टेम्पलेट पर दिन के रंग की हल्की परत — ताकि बैकग्राउंड भी रोज़ अलग दिखे */
+  function tint(ctx, w, h, p) {
+    const PB = palOf(p).band; ctx.save(); ctx.globalCompositeOperation = "soft-light";
+    const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, PB[0]); g.addColorStop(.5, PB[1]); g.addColorStop(1, PB[2]);
+    ctx.globalAlpha = .55; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.restore();
   }
   function drawDeityScene(ctx, img, w, h, t, o) {
     const s = w / W, tall = h / w > 1.5;
@@ -229,7 +251,7 @@
     ctx.restore();
     if (!canFilter) { ctx.fillStyle = "rgba(20,4,10,.55)"; ctx.fillRect(0, 0, w, h); }
     let g = ctx.createRadialGradient(w / 2, h * .45, w * .1, w / 2, h * .5, h * .75);
-    g.addColorStop(0, "rgba(255,170,60,.18)"); g.addColorStop(1, "rgba(20,0,8,.55)");
+    const PL = palOf(o && o.prefs); g.addColorStop(0, `rgba(${PL.ray},.2)`); g.addColorStop(1, "rgba(20,0,8,.55)");
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     // 2) फ्रेम का आकार
     const top = tall ? h * .2 : h * .265, bottom = Math.max(top + h * .3, bandTopFor(o, w, h));
@@ -241,7 +263,7 @@
     for (let i = 0; i < 24; i++) {
       ctx.rotate(Math.PI * 2 / 24);
       const rg = ctx.createLinearGradient(0, 0, 0, -w * .85);
-      rg.addColorStop(0, "rgba(255,214,120,.22)"); rg.addColorStop(1, "rgba(255,214,120,0)");
+      rg.addColorStop(0, `rgba(${PL.ray},.24)`); rg.addColorStop(1, `rgba(${PL.ray},0)`);
       ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-w * .045, -w * .85); ctx.lineTo(w * .045, -w * .85); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
@@ -370,17 +392,21 @@
     const p = o.prefs || {}, q = o.quote;
     if (!q || !q.t || p.showQuote === false) return;
     if (o.muhurat && o.muhurat.rows && o.muhurat.rows.length && p.showMuhurat !== false) return;   // मुहूर्त वाले दिन कोट की जगह मुहूर्त
-    const S = QSTYLES[p.quoteStyle] || QSTYLES.scroll, s = w / W;
+    const S = QSTYLES[styleOf(p)] || QSTYLES.scroll, s = w / W;
     let a = 1, dy = 0;
     if (t != null) { const k = Math.min(1, Math.max(0, (t - .9) / .9)); a = k; dy = (1 - (1 - Math.pow(1 - k, 3))) * 40 * s; }
     if (a <= 0) return;
     ctx.save(); ctx.globalAlpha *= a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    const maxW = w * (S.bg ? .7 : .82);
+    const maxW = w * (S.bg ? .74 : .84), given = String(q.t).split("\n").length, maxL = Math.max(4, given);
+    // पूरा श्लोक हमेशा — अक्षर छोटे होंगे पर कोई पंक्ति कटेगी नहीं
     let fs = S.size * s, lines;
-    for (;;) { ctx.font = `${S.wt} ${fs}px ${S.f}`; lines = wrapLines(ctx, q.t, maxW); if ((lines.length <= 4 && lines.every(l => ctx.measureText(l).width <= maxW)) || fs < 18 * s) break; fs -= 2 * s; }
+    for (;;) { ctx.font = `${S.wt} ${fs}px ${S.f}`; lines = wrapLines(ctx, q.t, maxW); if ((lines.length <= maxL && lines.every(l => ctx.measureText(l).width <= maxW)) || fs < 15 * s) break; fs -= 1.5 * s; }
     const lh = fs * (S.lh || 1.38), srcFs = Math.max(12 * s, fs * .42), tw = Math.max(...lines.map(l => ctx.measureText(l).width));
     const px = S.px * s, py = S.py * s, bw = Math.min(w * .9, tw + px * 2), bh = lines.length * lh + py * 2 + (q.src ? srcFs * 1.7 : 0);
-    const cy = h * ((p.quoteY || 69) / 100) + dy, x = (w - bw) / 2, y = cy - bh / 2;
+    let cy = h * ((p.quoteY || 69) / 100) + dy;
+    const lim = bandTopFor(o, w, h) - 14 * s; if (cy + bh / 2 > lim) cy = lim - bh / 2;     // नाम-पट्टी के नीचे न दबे
+    if (cy - bh / 2 < h * .2) cy = Math.min(lim - bh / 2, h * .2 + bh / 2);
+    const x = (w - bw) / 2, y = cy - bh / 2;
     if (S.rot) { ctx.translate(w / 2, cy); ctx.rotate(S.rot); ctx.translate(-w / 2, -cy); }
     if (S.bg) { ctx.save(); S.bg(ctx, x, y, bw, bh, s, fs); ctx.restore(); }
     ctx.font = `${S.wt} ${fs}px ${S.f}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -403,12 +429,12 @@
     ctx.save(); ctx.globalAlpha *= a;
     // पैनल
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 26 * s; ctx.shadowOffsetY = 8 * s;
-    const g = ctx.createLinearGradient(0, y, 0, y + ph); g.addColorStop(0, "rgba(92,10,30,.95)"); g.addColorStop(1, "rgba(40,4,16,.95)");
+    const PL = palOf(p), g = ctx.createLinearGradient(0, y, 0, y + ph); g.addColorStop(0, `rgba(${PL.panel[0]},.95)`); g.addColorStop(1, `rgba(${PL.panel[1]},.95)`);
     roundRect(ctx, x, y, pw, ph, 20 * s); ctx.fillStyle = g; ctx.fill(); ctx.restore();
     ctx.lineWidth = 4 * s; ctx.strokeStyle = goldGradient(ctx, x, y, x + pw, y + ph); roundRect(ctx, x + 5 * s, y + 5 * s, pw - 10 * s, ph - 10 * s, 16 * s); ctx.stroke();
     // शीर्ष पट्टी
     ctx.save(); roundRect(ctx, x + 5 * s, y + 5 * s, pw - 10 * s, hh, 16 * s); ctx.clip();
-    const hg = ctx.createLinearGradient(x, 0, x + pw, 0); hg.addColorStop(0, "#FF7A00"); hg.addColorStop(.55, "#E8175D"); hg.addColorStop(1, "#9B1B4B");
+    const hg = ctx.createLinearGradient(x, 0, x + pw, 0); hg.addColorStop(0, PL.head[0]); hg.addColorStop(.55, PL.head[1]); hg.addColorStop(1, PL.head[2]);
     ctx.fillStyle = hg; ctx.fillRect(x, y, pw, hh + 5 * s); ctx.restore();
     ctx.textBaseline = "middle"; ctx.textAlign = "center";
     const head = "🕉️ शुभ मुहूर्त • " + M.date;
@@ -437,7 +463,7 @@
     const showPhoto = p.showPhoto && o.photoImg, showName = p.showName && o.name;
     ctx.save();
     const g = ctx.createLinearGradient(0, y, w, h);
-    g.addColorStop(0, "#FF7A00"); g.addColorStop(0.45, "#E8175D"); g.addColorStop(1, "#6A1FD1");
+    const PB = palOf(p).band; g.addColorStop(0, PB[0]); g.addColorStop(0.45, PB[1]); g.addColorStop(1, PB[2]);
     ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 26 * scale; ctx.shadowOffsetY = -4 * scale;
     ctx.beginPath(); ctx.moveTo(0, y + 26 * scale); ctx.quadraticCurveTo(w / 2, y - 22 * scale, w, y + 26 * scale); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
     ctx.fillStyle = g; ctx.fill();
@@ -527,7 +553,7 @@
     if (!bg && o.fallbackUrl) { bg = await loadImage(o.fallbackUrl); deity = false; }   // देवता-चित्र न खुले ➜ अपना टेम्पलेट
     ctx.fillStyle = "#5a1a06"; ctx.fillRect(0, 0, W, H);
     if (deity) drawDeityScene(ctx, bg, W, H, 0, o);
-    else if (bg) drawCover(ctx, bg, 0, 0, W, H);
+    else if (bg) { drawCover(ctx, bg, 0, 0, W, H); tint(ctx, W, H, o.prefs); }
     drawScrims(ctx, W, H, o.prefs);
     drawTitleBlock(ctx, o, W, H);
     drawQuote(ctx, o, W, H, null);
@@ -562,5 +588,5 @@
     return "downloaded";
   }
 
-  window.SidtoPoster = { W, H, render, loadImage, ensureFonts, drawCover, drawIdentity, drawUser, drawDeityScene, drawQuote, drawMuhurat, QSTYLES, drawTitleBlock, drawScrims, drawBrand, canvasToBlob, download, shareOrDownload };
+  window.SidtoPoster = { W, H, render, loadImage, ensureFonts, drawCover, drawIdentity, drawUser, drawDeityScene, drawQuote, drawMuhurat, QSTYLES, PALETTES, palIndex, styleOf, dayNo, tint, drawTitleBlock, drawScrims, drawBrand, canvasToBlob, download, shareOrDownload };
 })();

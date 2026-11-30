@@ -179,7 +179,7 @@
       const ctx = this.ctx, v = this.video, o = this.overlay;
       ctx.fillStyle = "#1a0710"; ctx.fillRect(0, 0, VW, VH);
       if (this.still) P.drawDeityScene(ctx, this.still, VW, VH, (performance.now() - this.t0) / 1000, o || {});
-      else if (v.readyState >= 2 && v.videoWidth) P.drawCover(ctx, v, 0, 0, VW, VH);
+      else if (v.readyState >= 2 && v.videoWidth) { P.drawCover(ctx, v, 0, 0, VW, VH); if (o && !this.credit) P.tint(ctx, VW, VH, o.prefs); }
       if (!o) return;
       ctx.save();
       ctx.globalAlpha = Math.min(1, (performance.now() - this.t0) / 800);   // fade in once

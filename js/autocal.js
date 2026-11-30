@@ -67,7 +67,10 @@
     if (MCACHE.has(key)) return MCACHE.get(key);
     let out = null;
     try {
-      const id = window.AVVrat.idOf(c.n);
+      // जिन पर्वों का अलग विवरण व्रत-इंजन में नहीं (विवाह पंचमी, गीता जयंती, संक्रांति आदि) — उनके लिए भी तिथि + शुभ मुहूर्त
+      const VD = window.AVVrat.D;
+      if (!VD._gen) { VD._gen = { t: ["AB"], par: "SAME" }; VD._sank = { t: ["SK", "PV"], par: "SAME" }; }
+      const id = window.AVVrat.idOf(c.n) || (/संक्रांति/.test(c.n) ? "_sank" : "_gen");
       if (id) {
         const I = window.AVAstro.dayInfo(c.y, c.m, c.d, L), rows = window.AVVrat.times(id, I, L) || [];
         const clean = r => [String(r[0]).trim(), String(r[1]).trim()];
@@ -84,6 +87,7 @@
             tithi = ["📜 " + A.tithiName(v0).replace(/^(कृष्ण|शुक्ल) (अमावस्या|पूर्णिमा)/, "$2"), T(hi) + " – " + (en ? T(en) : "")];
           } else tithi = null;
         }
+        if (/संक्रांति/.test(c.n)) tithi = null;            // सौर पर्व — तिथि नहीं, संक्रांति क्षण मुख्य
         const par = rows.find(r => /पारण/.test(r[0]) && !/पूजा-कथा के बाद/.test(r[1]));
         const main = rows.filter(r => r !== rows[0] && !/पारण|व्रत खोलना/.test(r[0]) && !(/भद्रा/.test(r[0]) && /रहित/.test(r[1])) && r[1] && r[1] !== "—");
         const pick = [];

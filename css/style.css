@@ -324,3 +324,9 @@ html.in-av .app-header { padding-top: 8px; }
 .avp-it.act, .avp-it:hover { background: #fdecd2; }
 .avp-it i { font-style: normal; color: #E8590C; font-size: 13px; margin-left: 4px; } .avp-it small { display: block; color: #7A6355; font-size: 12px; }
 .avp-empty { padding: 10px 12px; color: #7A6355; font-size: 13px; }
+
+/* v8 — रोज़ बदलते रंग */
+.pals { display: flex; flex-wrap: wrap; gap: 8px; }
+.pal { width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); cursor: pointer; }
+.pal[aria-pressed="true"] { outline: 3px solid #2B1810; outline-offset: 2px; }
+.card-user { background: linear-gradient(90deg, var(--b1, #FF7A00), var(--b2, #E8175D) 55%, var(--b3, #6A1FD1)); }

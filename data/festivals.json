@@ -344,7 +344,8 @@
       "active": true,
       "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
       "textColor": "#FFF6E0",
-      "accent": "#FFB020"
+      "accent": "#FFB020",
+      "alt": "dv-ram2"
     },
     {
       "id": "dv-ram2",
@@ -357,7 +358,8 @@
       "active": true,
       "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
       "textColor": "#FFF6E0",
-      "accent": "#FFB020"
+      "accent": "#FFB020",
+      "alt": "dv-ram"
     },
     {
       "id": "dv-krishna",
@@ -370,7 +372,8 @@
       "active": true,
       "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
       "textColor": "#FFF6E0",
-      "accent": "#FFB020"
+      "accent": "#FFB020",
+      "alt": "dv-radhakrishna"
     },
     {
       "id": "dv-radhakrishna",
