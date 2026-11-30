@@ -35,6 +35,10 @@ window.SIDTO_CONFIG = {
   // Not available in the first prototype. Leave empty.
   imageSaveUrl: "",
 
+  // 🎞️ Pixabay API key (मुफ़्त — pixabay.com/api/docs पर लॉगिन करके मिलती है)।
+  // खाली हो तो "असली वीडियो (Pixabay)" विकल्प छिपा रहता है।
+  pixabayKey: "",
+
   // Persistent profiles / accounts backend. Not available yet.
   profileApiUrl: ""
 };

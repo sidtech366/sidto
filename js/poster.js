@@ -207,6 +207,80 @@
   }
 
 
+  /* 🙏 देवता-दृश्य: पीछे उसी चित्र की धुंधली-गहरी परत, घूमती सुनहरी किरणें, बीच में सुनहरे फ्रेम में चित्र,
+     ऊपर उड़ते सुनहरे कण। t (सेकंड) से वीडियो में धीमा ज़ूम (Ken Burns) व कणों की गति। */
+  function bandTopFor(o, w, h) {
+    const p = (o && o.prefs) || {}, s = w / W;
+    if (p.frame === "classic") return h * ((p.nameY || 85) / 100) - 100 * s;
+    return h - Math.round(Math.max(170, Math.min(230, (p.fontSize || 64) * 2.6)) * s) - 24 * s;
+  }
+  function drawDeityScene(ctx, img, w, h, t, o) {
+    const s = w / W, tall = h / w > 1.5;
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const sx = iw * .035, sy = ih * .03, sw = iw * .93, sh = ih * .86;      // किनारे व नीचे की छपाई हटाएँ
+    // 1) पृष्ठभूमि — धुंधला, गहरा, गर्म
+    ctx.save();
+    const canFilter = "filter" in ctx;
+    if (canFilter) ctx.filter = `blur(${Math.round(26 * s)}px) brightness(.48) saturate(1.4)`;
+    const k = Math.max((w + 120 * s) / sw, (h + 120 * s) / sh);
+    ctx.drawImage(img, sx, sy, sw, sh, (w - sw * k) / 2, (h - sh * k) / 2, sw * k, sh * k);
+    ctx.restore();
+    if (!canFilter) { ctx.fillStyle = "rgba(20,4,10,.55)"; ctx.fillRect(0, 0, w, h); }
+    let g = ctx.createRadialGradient(w / 2, h * .45, w * .1, w / 2, h * .5, h * .75);
+    g.addColorStop(0, "rgba(255,170,60,.18)"); g.addColorStop(1, "rgba(20,0,8,.55)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    // 2) फ्रेम का आकार
+    const top = tall ? h * .2 : h * .265, bottom = Math.max(top + h * .3, bandTopFor(o, w, h));
+    const maxH = bottom - top, maxW = w * .8, ar = sw / sh;
+    let fh = maxH, fw = fh * ar; if (fw > maxW) { fw = maxW; fh = fw / ar; }
+    const fx = (w - fw) / 2, fy = top + (maxH - fh) / 2, cx = w / 2, cy = fy + fh * .42;
+    // 3) घूमती किरणें
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate((t || 0) * .06);
+    for (let i = 0; i < 24; i++) {
+      ctx.rotate(Math.PI * 2 / 24);
+      const rg = ctx.createLinearGradient(0, 0, 0, -w * .85);
+      rg.addColorStop(0, "rgba(255,214,120,.22)"); rg.addColorStop(1, "rgba(255,214,120,0)");
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-w * .045, -w * .85); ctx.lineTo(w * .045, -w * .85); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    // 4) चमक + सुनहरा फ्रेम
+    const r = 22 * s, bw = 10 * s;
+    ctx.save();
+    ctx.shadowColor = "rgba(255,190,70,.75)"; ctx.shadowBlur = 46 * s;
+    roundRect(ctx, fx - bw, fy - bw, fw + bw * 2, fh + bw * 2, r + bw);
+    ctx.fillStyle = goldGradient(ctx, fx, fy, fx + fw, fy + fh); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    roundRect(ctx, fx - bw * .35, fy - bw * .35, fw + bw * .7, fh + bw * .7, r + bw * .35);
+    ctx.fillStyle = "#5A1020"; ctx.fill();
+    roundRect(ctx, fx, fy, fw, fh, r); ctx.clip();
+    const z = 1.02 + .07 * (((t || 0) % 16) / 16), px = Math.sin((t || 0) * .25) * fw * .012;
+    ctx.drawImage(img, sx, sy, sw, sh, fx - (z - 1) * fw / 2 + px, fy - (z - 1) * fh * .35, fw * z, fh * z);
+    // चित्र पर ऊपर से हल्की चमक
+    const sh2 = ctx.createLinearGradient(0, fy, 0, fy + fh);
+    sh2.addColorStop(0, "rgba(255,240,200,.10)"); sh2.addColorStop(.5, "rgba(255,240,200,0)"); sh2.addColorStop(1, "rgba(30,0,10,.18)");
+    ctx.fillStyle = sh2; ctx.fillRect(fx, fy, fw, fh);
+    ctx.restore();
+    // कोनों पर सुनहरे फूल-बिंदु
+    ctx.save(); ctx.fillStyle = "#FFE48A"; ctx.strokeStyle = "#7A1E2C"; ctx.lineWidth = 2 * s;
+    [[fx, fy], [fx + fw, fy], [fx, fy + fh], [fx + fw, fy + fh]].forEach(([x, y]) => {
+      const d = 15 * s; ctx.beginPath(); ctx.moveTo(x, y - d); ctx.lineTo(x + d, y); ctx.lineTo(x, y + d); ctx.lineTo(x - d, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 4 * s, 0, Math.PI * 2); ctx.fillStyle = "#B3261E"; ctx.fill(); ctx.fillStyle = "#FFE48A";
+    });
+    ctx.restore();
+    // 5) सुनहरे कण (ऊपर उठते, टिमटिमाते)
+    ctx.save();
+    for (let i = 0; i < 46; i++) {
+      const a = (i * 97.13) % 1, b = (i * 53.71) % 1, sp = .35 + ((i * 31.7) % 1) * .65;
+      const x = (a * w + Math.sin((t || 0) * .7 + i) * 14 * s) % w;
+      const y = h - (((b * h) + (t || 0) * 40 * s * sp) % (h * 1.05));
+      const al = .25 + .55 * Math.abs(Math.sin((t || 0) * 1.6 + i * 1.3));
+      ctx.globalAlpha = al; ctx.fillStyle = i % 3 ? "#FFE9A8" : "#FFFFFF";
+      ctx.beginPath(); ctx.arc(x, y, (1.4 + (i % 4) * .9) * s, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
   /* 🌈 Crafto जैसी रंगीन नाम-पट्टी: नीचे पूरी चौड़ाई की पट्टी, बाएँ गोल फ़ोटो, नाम + दूसरी पंक्ति */
   function drawBand(ctx, o, w, h) {
     const p = o.prefs, scale = w / W, bh = Math.round(Math.max(170, Math.min(230, p.fontSize * 2.6)) * scale), y = h - bh;
@@ -298,9 +372,12 @@
     await ensureFonts();
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
-    const [bg, photoImg] = await Promise.all([loadImage(o.bgUrl), loadImage(o.photo)]);
+    let [bg, photoImg] = await Promise.all([loadImage(o.bgUrl), loadImage(o.photo)]);
+    let deity = !!(o.deity && bg);
+    if (!bg && o.fallbackUrl) { bg = await loadImage(o.fallbackUrl); deity = false; }   // देवता-चित्र न खुले ➜ अपना टेम्पलेट
     ctx.fillStyle = "#5a1a06"; ctx.fillRect(0, 0, W, H);
-    if (bg) drawCover(ctx, bg, 0, 0, W, H);
+    if (deity) drawDeityScene(ctx, bg, W, H, 0, o);
+    else if (bg) drawCover(ctx, bg, 0, 0, W, H);
     drawScrims(ctx, W, H, o.prefs);
     drawTitleBlock(ctx, o, W, H);
     drawUser(ctx, Object.assign({}, o, { photoImg }), W, H);
@@ -333,5 +410,5 @@
     return "downloaded";
   }
 
-  window.SidtoPoster = { W, H, render, loadImage, ensureFonts, drawCover, drawIdentity, drawUser, drawTitleBlock, drawScrims, drawBrand, canvasToBlob, download, shareOrDownload };
+  window.SidtoPoster = { W, H, render, loadImage, ensureFonts, drawCover, drawIdentity, drawUser, drawDeityScene, drawTitleBlock, drawScrims, drawBrand, canvasToBlob, download, shareOrDownload };
 })();

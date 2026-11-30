@@ -5,19 +5,21 @@
  */
 (function () {
   const LOC = { lat: 30.0869, lon: 78.2676, tz: 5.5 };   // ऋषिकेश
-  const RULES = [   // [खोज, टेम्पलेट, वीडियो, देवता(hi), देवता(en), श्रेणी, टैग]
-    [/शिवरात्रि|प्रदोष|शिव/, "tpl-trishul", "vid-moon", "महादेव", "Mahadev", "vrat", "shiva"],
-    [/एकादशी|गीता|विवाह पंचमी/, "tpl-lotus", "vid-glow", "श्री हरि विष्णु", "Vishnu", "vrat", "ekadashi"],
-    [/चतुर्थी|गणेश/, "tpl-kalash", "vid-glow", "श्री गणेश", "Ganesha", "vrat", "ganesha"],
-    [/पूर्णिमा|करवा|शरद/, "tpl-moon", "vid-moon", "चंद्र देव", "Chandra Dev", "vrat", "purnima"],
-    [/अमावस्या/, "tpl-diya", "vid-moon", "पितृ देव", "Ancestors", "vrat", ""],
-    [/दीपावली|धनतेरस|लक्ष्मी|छोटी दिवाली/, "tpl-diya", "vid-glow", "माँ लक्ष्मी", "Lakshmi", "festival", "diwali"],
-    [/नवरात्रि|दुर्गा|नवमी|विजयादशमी|दशहरा|अहोई/, "tpl-mandala", "vid-glow", "माँ दुर्गा", "Durga", "festival", "navratri"],
-    [/संक्रांति|छठ|सूर्य/, "tpl-sunrise", "vid-glow", "सूर्य देव", "Surya Dev", "festival", ""],
-    [/जन्माष्टमी|गोवर्धन|कृष्ण/, "tpl-feather", "vid-glow", "श्री कृष्ण", "Krishna", "festival", "krishna"],
-    [/हनुमान|राम/, "tpl-mandala", "vid-glow", "श्री राम / हनुमान", "Ram / Hanuman", "jayanti", "hanuman"],
-    [/जयंती/, "tpl-kalash", "vid-glow", "", "", "jayanti", ""],
-    [/होली|होलिका/, "tpl-mandala", "vid-glow", "श्री कृष्ण", "Krishna", "festival", "holi"]
+  const RULES = [   // [खोज, टेम्पलेट, वीडियो, देवता(hi), देवता(en), श्रेणी, टैग, संगीत, Pixabay खोज]
+    [/शिवरात्रि|प्रदोष|शिव/, "dv-shiva", "vid-moon", "महादेव", "Mahadev", "vrat", "shiva", "aud-shiv", "shiva"],
+    [/एकादशी|गीता|विवाह पंचमी/, "dv-vishnu", "vid-glow", "श्री हरि विष्णु", "Vishnu", "vrat", "ekadashi", "aud-vishnu", "lotus temple"],
+    [/चतुर्थी|गणेश/, "dv-ganesha", "vid-glow", "श्री गणेश", "Ganesha", "vrat", "ganesha", "aud-ganesh", "ganesh"],
+    [/पूर्णिमा|शरद/, "dv-vishnu", "vid-moon", "श्री सत्यनारायण", "Vishnu", "vrat", "purnima", "aud-vishnu", "full moon"],
+    [/करवा/, "tpl-moon", "vid-moon", "चंद्र देव", "Chandra Dev", "vrat", "karwa-chauth", "aud-shiv", "full moon"],
+    [/अमावस्या/, "tpl-diya", "vid-moon", "पितृ देव", "Ancestors", "vrat", "", "aud-vishnu", "diya"],
+    [/दीपावली|धनतेरस|लक्ष्मी|छोटी दिवाली/, "dv-lakshmi", "vid-glow", "माँ लक्ष्मी", "Lakshmi", "festival", "diwali", "aud-lakshmi", "diwali diya"],
+    [/वसंत|सरस्वती/, "dv-saraswati", "vid-glow", "माँ सरस्वती", "Saraswati", "festival", "", "aud-krishna", "flowers"],
+    [/नवरात्रि|दुर्गा|नवमी|विजयादशमी|दशहरा|अहोई/, "dv-durga", "vid-glow", "माँ दुर्गा", "Durga", "festival", "navratri", "aud-durga", "durga"],
+    [/संक्रांति|छठ|सूर्य/, "tpl-sunrise", "vid-glow", "सूर्य देव", "Surya Dev", "festival", "", "aud-surya", "sunrise river"],
+    [/जन्माष्टमी|गोवर्धन|कृष्ण/, "dv-krishna", "vid-glow", "श्री कृष्ण", "Krishna", "festival", "krishna", "aud-krishna", "krishna"],
+    [/होली|होलिका/, "dv-radhakrishna", "vid-glow", "राधा-कृष्ण", "Radha Krishna", "festival", "holi", "aud-krishna", "holi colors"],
+    [/हनुमान|राम/, "dv-ram", "vid-glow", "श्री राम / हनुमान", "Ram / Hanuman", "jayanti", "hanuman", "aud-ram", "temple aarti"],
+    [/जयंती/, "tpl-kalash", "vid-glow", "", "", "jayanti", "", "aud-aarti", "temple"]
   ];
   const WISH = {
     vrat: ["आपको {n} की हार्दिक शुभकामनाएँ — प्रभु की कृपा सदा बनी रहे", "Warm wishes on {n} — may the divine bless you always"],
@@ -26,7 +28,7 @@
   };
   const iso = d => d.toISOString().slice(0, 10);
 
-  function rule(n) { return RULES.find(r => r[0].test(n)) || [null, "tpl-kalash", "vid-glow", "", "", "festival", ""]; }
+  function rule(n) { return RULES.find(r => r[0].test(n)) || [null, "tpl-kalash", "vid-glow", "", "", "festival", "", "aud-aarti", "diya"]; }
 
   function build(fromIso, toIso) {
     const A = window.AVCal; if (!A) return [];
@@ -44,7 +46,7 @@
             id: `auto-${date}-${k}`, recurrence: "once", date, auto: true,
             name: { hi: n, en: n }, wish: { hi: w[0].replace("{n}", n), en: w[1].replace("{n}", n) },
             deity: { hi: r[3], en: r[4] }, category: cat, tags: r[6] ? [r[6]] : [], languages: ["hi", "en"],
-            templateId: r[1], videoTemplateId: r[2], imageUrl: "", imageStatus: "template",
+            templateId: r[1], videoTemplateId: r[2], musicId: r[7], stockQuery: r[8], imageUrl: "", imageStatus: "template",
             aiPrompt: `${n} — Hindu festival devotional greeting, ${r[4] || "temple"}, diyas, marigold, warm golden light`,
             status: "published", verified: true, icon: em, createdAt: date
           });

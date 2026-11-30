@@ -146,6 +146,244 @@
       "url": "assets/music/shanti.mp3",
       "active": true,
       "license": "Original music composed and synthesised for Sidto (free to use in this project)"
+    },
+    {
+      "id": "aud-shiv",
+      "type": "audio",
+      "name": "Shiv Damru",
+      "label": {
+        "en": "Shiv — conch, damru & tanpura",
+        "hi": "महादेव — शंख, डमरू व तानपूरा"
+      },
+      "url": "assets/music/shiv-damru.mp3",
+      "active": true,
+      "license": "Original music composed and synthesised for Sidto (free to use in this project)"
+    },
+    {
+      "id": "aud-krishna",
+      "type": "audio",
+      "name": "Krishna Bansuri",
+      "label": {
+        "en": "Krishna — flute (Raag Yaman)",
+        "hi": "श्री कृष्ण — बाँसुरी (राग यमन)"
+      },
+      "url": "assets/music/krishna-bansuri.mp3",
+      "active": true,
+      "license": "Original music composed and synthesised for Sidto (free to use in this project)"
+    },
+    {
+      "id": "aud-ganesh",
+      "type": "audio",
+      "name": "Ganesh Vandana",
+      "label": {
+        "en": "Ganesh — harmonium, dholak & shehnai",
+        "hi": "गणपति वंदना — हारमोनियम, ढोलक व शहनाई"
+      },
+      "url": "assets/music/ganesh-vandana.mp3",
+      "active": true,
+      "license": "Original music composed and synthesised for Sidto (free to use in this project)"
+    },
+    {
+      "id": "aud-lakshmi",
+      "type": "audio",
+      "name": "Lakshmi Deep",
+      "label": {
+        "en": "Lakshmi / Diwali — sitar & shehnai",
+        "hi": "लक्ष्मी / दीपावली — सितार व शहनाई"
+      },
+      "url": "assets/music/lakshmi-deep.mp3",
+      "active": true,
+      "license": "Original music composed and synthesised for Sidto (free to use in this project)"
+    },
+    {
+      "id": "aud-durga",
+      "type": "audio",
+      "name": "Durga Nagara",
+      "label": {
+        "en": "Durga / Navratri — nagara & garba rhythm",
+        "hi": "माँ दुर्गा / नवरात्रि — नगाड़ा व गरबा ताल"
+      },
+      "url": "assets/music/durga-nagara.mp3",
+      "active": true,
+      "license": "Original music composed and synthesised for Sidto (free to use in this project)"
+    },
+    {
+      "id": "aud-ram",
+      "type": "audio",
+      "name": "Ram Dhun",
+      "label": {
+        "en": "Ram / Hanuman — harmonium & flute",
+        "hi": "राम धुन / हनुमान — हारमोनियम व बाँसुरी"
+      },
+      "url": "assets/music/ram-dhun.mp3",
+      "active": true,
+      "license": "Original music composed and synthesised for Sidto (free to use in this project)"
+    },
+    {
+      "id": "aud-vishnu",
+      "type": "audio",
+      "name": "Vishnu Shankh",
+      "label": {
+        "en": "Vishnu / Ekadashi — conch, bells & flute",
+        "hi": "विष्णु / एकादशी — शंख, घंटा व बाँसुरी"
+      },
+      "url": "assets/music/vishnu-shankh.mp3",
+      "active": true,
+      "license": "Original music composed and synthesised for Sidto (free to use in this project)"
+    },
+    {
+      "id": "aud-surya",
+      "type": "audio",
+      "name": "Surya Prabhat",
+      "label": {
+        "en": "Surya / Morning — sitar (Raag Bhairav)",
+        "hi": "सूर्य / सुप्रभात — सितार (राग भैरव)"
+      },
+      "url": "assets/music/surya-prabhat.mp3",
+      "active": true,
+      "license": "Original music composed and synthesised for Sidto (free to use in this project)"
+    },
+    {
+      "id": "aud-aarti",
+      "type": "audio",
+      "name": "Aarti Ghanta",
+      "label": {
+        "en": "Aarti — bells, manjira & dholak",
+        "hi": "आरती — घंटा, मंजीरा व ढोलक"
+      },
+      "url": "assets/music/aarti-ghanta.mp3",
+      "active": true,
+      "license": "Original music composed and synthesised for Sidto (free to use in this project)"
+    },
+    {
+      "id": "dv-shiva",
+      "type": "image",
+      "kind": "deity",
+      "name": "शिव परिवार — कैलाश",
+      "url": "https://iiif.wellcomecollection.org/image/V0045136/full/1000,/0/default.jpg",
+      "thumb": "https://iiif.wellcomecollection.org/image/V0045136/full/200,/0/default.jpg",
+      "fallback": "tpl-trishul",
+      "active": true,
+      "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
+      "textColor": "#FFF6E0",
+      "accent": "#FFB020"
+    },
+    {
+      "id": "dv-vishnu",
+      "type": "image",
+      "kind": "deity",
+      "name": "शेषशायी विष्णु",
+      "url": "https://iiif.wellcomecollection.org/image/V0045133/full/1000,/0/default.jpg",
+      "thumb": "https://iiif.wellcomecollection.org/image/V0045133/full/200,/0/default.jpg",
+      "fallback": "tpl-lotus",
+      "active": true,
+      "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
+      "textColor": "#FFF6E0",
+      "accent": "#FFB020"
+    },
+    {
+      "id": "dv-lakshmi",
+      "type": "image",
+      "kind": "deity",
+      "name": "माँ लक्ष्मी",
+      "url": "https://iiif.wellcomecollection.org/image/V0045127/full/1000,/0/default.jpg",
+      "thumb": "https://iiif.wellcomecollection.org/image/V0045127/full/200,/0/default.jpg",
+      "fallback": "tpl-diya",
+      "active": true,
+      "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
+      "textColor": "#FFF6E0",
+      "accent": "#FFB020"
+    },
+    {
+      "id": "dv-saraswati",
+      "type": "image",
+      "kind": "deity",
+      "name": "माँ सरस्वती",
+      "url": "https://iiif.wellcomecollection.org/image/V0045121/full/1000,/0/default.jpg",
+      "thumb": "https://iiif.wellcomecollection.org/image/V0045121/full/200,/0/default.jpg",
+      "fallback": "tpl-lotus",
+      "active": true,
+      "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
+      "textColor": "#FFF6E0",
+      "accent": "#FFB020"
+    },
+    {
+      "id": "dv-ganesha",
+      "type": "image",
+      "kind": "deity",
+      "name": "श्री गणेश — ऋद्धि-सिद्धि",
+      "url": "https://iiif.wellcomecollection.org/image/V0045084/full/1000,/0/default.jpg",
+      "thumb": "https://iiif.wellcomecollection.org/image/V0045084/full/200,/0/default.jpg",
+      "fallback": "tpl-kalash",
+      "active": true,
+      "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
+      "textColor": "#FFF6E0",
+      "accent": "#FFB020"
+    },
+    {
+      "id": "dv-durga",
+      "type": "image",
+      "kind": "deity",
+      "name": "माँ दुर्गा — महिषासुरमर्दिनी",
+      "url": "https://iiif.wellcomecollection.org/image/V0045083/full/1000,/0/default.jpg",
+      "thumb": "https://iiif.wellcomecollection.org/image/V0045083/full/200,/0/default.jpg",
+      "fallback": "tpl-mandala",
+      "active": true,
+      "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
+      "textColor": "#FFF6E0",
+      "accent": "#FFB020"
+    },
+    {
+      "id": "dv-ram",
+      "type": "image",
+      "kind": "deity",
+      "name": "राम दरबार — हनुमान सहित",
+      "url": "https://iiif.wellcomecollection.org/image/V0045046/full/1000,/0/default.jpg",
+      "thumb": "https://iiif.wellcomecollection.org/image/V0045046/full/200,/0/default.jpg",
+      "fallback": "tpl-mandala",
+      "active": true,
+      "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
+      "textColor": "#FFF6E0",
+      "accent": "#FFB020"
+    },
+    {
+      "id": "dv-ram2",
+      "type": "image",
+      "kind": "deity",
+      "name": "श्री राम-सीता दरबार",
+      "url": "https://iiif.wellcomecollection.org/image/V0045089/full/1000,/0/default.jpg",
+      "thumb": "https://iiif.wellcomecollection.org/image/V0045089/full/200,/0/default.jpg",
+      "fallback": "tpl-mandala",
+      "active": true,
+      "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
+      "textColor": "#FFF6E0",
+      "accent": "#FFB020"
+    },
+    {
+      "id": "dv-krishna",
+      "type": "image",
+      "kind": "deity",
+      "name": "यशोदा-कृष्ण (विश्वरूप दर्शन)",
+      "url": "https://iiif.wellcomecollection.org/image/V0045091/full/1000,/0/default.jpg",
+      "thumb": "https://iiif.wellcomecollection.org/image/V0045091/full/200,/0/default.jpg",
+      "fallback": "tpl-feather",
+      "active": true,
+      "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
+      "textColor": "#FFF6E0",
+      "accent": "#FFB020"
+    },
+    {
+      "id": "dv-radhakrishna",
+      "type": "image",
+      "kind": "deity",
+      "name": "राधा-कृष्ण",
+      "url": "https://iiif.wellcomecollection.org/image/V0045101/full/1000,/0/default.jpg",
+      "thumb": "https://iiif.wellcomecollection.org/image/V0045101/full/200,/0/default.jpg",
+      "fallback": "tpl-feather",
+      "active": true,
+      "license": "Raja Ravi Varma / Ravi Varma Press (19th c.) — Public Domain; image: Wellcome Collection (Public Domain Mark)",
+      "textColor": "#FFF6E0",
+      "accent": "#FFB020"
     }
   ],
   "festivals": [
@@ -177,7 +415,8 @@
       "aiPrompt": "Golden sunrise over a calm river with lotus flowers, soft morning mist, temple silhouette, warm saffron light",
       "status": "published",
       "verified": true,
-      "createdAt": "2026-10-20"
+      "createdAt": "2026-10-20",
+      "musicId": "aud-surya"
     },
     {
       "id": "good-night",
@@ -240,7 +479,8 @@
       "aiPrompt": "Radiant sun disc with seven-horse chariot motif, golden rays, devotional art",
       "status": "published",
       "verified": true,
-      "createdAt": "2026-10-20"
+      "createdAt": "2026-10-20",
+      "musicId": "aud-surya"
     },
     {
       "id": "weekday-mon",
@@ -267,14 +507,15 @@
         "hi",
         "en"
       ],
-      "templateId": "tpl-trishul",
+      "templateId": "dv-shiva",
       "videoTemplateId": "vid-moon",
       "imageUrl": "",
       "imageStatus": "template",
       "aiPrompt": "Trishul and damru against snowy Kailash mountains, crescent moon, blue twilight",
       "status": "published",
       "verified": true,
-      "createdAt": "2026-10-20"
+      "createdAt": "2026-10-20",
+      "musicId": "aud-shiv"
     },
     {
       "id": "weekday-tue",
@@ -301,14 +542,15 @@
         "hi",
         "en"
       ],
-      "templateId": "tpl-mandala",
+      "templateId": "dv-ram",
       "videoTemplateId": "vid-glow",
       "imageUrl": "",
       "imageStatus": "template",
       "aiPrompt": "Saffron flag and golden gada on a hilltop at sunrise, devotional atmosphere",
       "status": "published",
       "verified": true,
-      "createdAt": "2026-10-20"
+      "createdAt": "2026-10-20",
+      "musicId": "aud-ram"
     },
     {
       "id": "weekday-wed",
@@ -335,14 +577,15 @@
         "hi",
         "en"
       ],
-      "templateId": "tpl-kalash",
+      "templateId": "dv-ganesha",
       "videoTemplateId": "vid-glow",
       "imageUrl": "",
       "imageStatus": "template",
       "aiPrompt": "Modak offerings, marigold garlands and durva grass on a brass plate, warm light",
       "status": "published",
       "verified": true,
-      "createdAt": "2026-10-20"
+      "createdAt": "2026-10-20",
+      "musicId": "aud-ganesh"
     },
     {
       "id": "weekday-thu",
@@ -369,14 +612,15 @@
         "hi",
         "en"
       ],
-      "templateId": "tpl-lotus",
+      "templateId": "dv-vishnu",
       "videoTemplateId": "vid-glow",
       "imageUrl": "",
       "imageStatus": "template",
       "aiPrompt": "Shankh and chakra symbols floating above a cosmic ocean with lotus, yellow and blue palette",
       "status": "published",
       "verified": true,
-      "createdAt": "2026-10-20"
+      "createdAt": "2026-10-20",
+      "musicId": "aud-vishnu"
     },
     {
       "id": "weekday-fri",
@@ -403,14 +647,15 @@
         "hi",
         "en"
       ],
-      "templateId": "tpl-lotus",
+      "templateId": "dv-lakshmi",
       "videoTemplateId": "vid-glow",
       "imageUrl": "",
       "imageStatus": "template",
       "aiPrompt": "Pink lotus with golden coins and diyas, rich red and gold devotional palette",
       "status": "published",
       "verified": true,
-      "createdAt": "2026-10-20"
+      "createdAt": "2026-10-20",
+      "musicId": "aud-lakshmi"
     },
     {
       "id": "weekday-sat",
@@ -436,14 +681,15 @@
         "hi",
         "en"
       ],
-      "templateId": "tpl-diya",
+      "templateId": "dv-ram2",
       "videoTemplateId": "vid-moon",
       "imageUrl": "",
       "imageStatus": "template",
       "aiPrompt": "Mustard oil diya glowing under a peepal tree at dusk, deep blue and amber",
       "status": "published",
       "verified": true,
-      "createdAt": "2026-10-20"
+      "createdAt": "2026-10-20",
+      "musicId": "aud-ram"
     },
     {
       "id": "dussehra-2026",

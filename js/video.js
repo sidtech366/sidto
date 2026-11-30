@@ -43,6 +43,8 @@
       // audio state
       this.audio = null; this.musicUrl = ""; this.musicBuffer = null; this.volume = 0.8;
       this.musicNode = null; this.musicGain = null; this.musicOn = true; this.onAudioState = null;
+      this.still = null;                       // देवता-चित्र (चलती तस्वीर) — हो तो वीडियो की जगह यही
+      this.voiceBuffer = null; this.voiceFx = true; this.voiceNodes = []; this.voiceDelay = .8;
       video.muted = true; video.playsInline = true; video.loop = true; video.preload = "auto";
       video.setAttribute("muted", ""); video.setAttribute("playsinline", "");
       video.addEventListener("error", () => this.onError && this.onError());
@@ -55,7 +57,9 @@
     }
     static mimeType(withAudio) { return pickMime(!!withAudio); }
 
-    async setSource(url) {
+    setStill(img) { this.still = img || null; this.t0 = performance.now(); }
+    async setSource(url, cors) {
+      if (cors) this.video.crossOrigin = "anonymous"; else this.video.removeAttribute("crossorigin");
       this.video.src = url;
       try { this.video.load(); } catch (e) {}
     }
@@ -114,6 +118,53 @@
       if (this.musicGain) { try { this.musicGain.disconnect(); } catch (e) {} }
       this.musicNode = null; this.musicGain = null;
     }
+    /* ---------- 🎙️ अपनी आवाज़ (शुभकामना) ---------- */
+    async setVoice(arrayBuf) {
+      this.stopVoice(); this.voiceBuffer = null;
+      if (!arrayBuf) return null;
+      const ac = this.ensureAudio(); if (!ac) return null;
+      this.voiceBuffer = await new Promise((res, rej) => ac.decodeAudioData(arrayBuf.slice(0), res, rej));
+      return this.voiceBuffer;
+    }
+    voiceRate() { return this.voiceFx ? .9 : 1; }
+    voiceSeconds() { return this.voiceBuffer ? this.voiceBuffer.duration / this.voiceRate() : 0; }
+    /* भारी, दमदार आवाज़: थोड़ा नीचा सुर + बेस + उपस्थिति + कंप्रेसर + हल्की गूँज */
+    startVoice(dest, delay) {
+      this.stopVoice();
+      if (!this.audio || !this.voiceBuffer) return 0;
+      const ac = this.audio, src = ac.createBufferSource(); src.buffer = this.voiceBuffer; src.playbackRate.value = this.voiceRate();
+      let node = src; const chain = [src];
+      if (this.voiceFx) {
+        const lo = ac.createBiquadFilter(); lo.type = "lowshelf"; lo.frequency.value = 170; lo.gain.value = 7;
+        const mid = ac.createBiquadFilter(); mid.type = "peaking"; mid.frequency.value = 2600; mid.Q.value = .9; mid.gain.value = 3;
+        const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 70;
+        node.connect(hp); hp.connect(lo); lo.connect(mid); node = mid; chain.push(hp, lo, mid);
+      }
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 4; comp.attack.value = .005; comp.release.value = .2;
+      const g = ac.createGain(); g.gain.value = 1.25;
+      node.connect(comp); comp.connect(g); chain.push(comp, g);
+      if (this.voiceFx) {   // छोटी गूँज (मंदिर जैसा)
+        const dl = ac.createDelay(); dl.delayTime.value = .09; const fb = ac.createGain(); fb.gain.value = .22; const wet = ac.createGain(); wet.gain.value = .25;
+        g.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(ac.destination); if (dest) wet.connect(dest); chain.push(dl, fb, wet);
+      }
+      g.connect(ac.destination); if (dest) g.connect(dest);
+      const at = ac.currentTime + (delay == null ? this.voiceDelay : delay);
+      src.start(at);
+      this.voiceNodes = chain;
+      // आवाज़ के दौरान संगीत धीमा (ducking)
+      const dur = this.voiceSeconds();
+      if (this.musicGain) {
+        const mg = this.musicGain.gain;
+        mg.setTargetAtTime(this.volume * .3, at - .15, .12);
+        mg.setTargetAtTime(this.volume, at + dur + .1, .4);
+      }
+      return dur;
+    }
+    stopVoice() {
+      (this.voiceNodes || []).forEach(n => { try { n.stop && n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} });
+      this.voiceNodes = [];
+    }
+
     /* Call from a tap handler: unlocks sound in the browser. */
     async userGesture() {
       const first = !this.audio;
@@ -127,7 +178,8 @@
     draw() {
       const ctx = this.ctx, v = this.video, o = this.overlay;
       ctx.fillStyle = "#1a0710"; ctx.fillRect(0, 0, VW, VH);
-      if (v.readyState >= 2 && v.videoWidth) P.drawCover(ctx, v, 0, 0, VW, VH);
+      if (this.still) P.drawDeityScene(ctx, this.still, VW, VH, (performance.now() - this.t0) / 1000, o || {});
+      else if (v.readyState >= 2 && v.videoWidth) P.drawCover(ctx, v, 0, 0, VW, VH);
       if (!o) return;
       ctx.save();
       ctx.globalAlpha = Math.min(1, (performance.now() - this.t0) / 800);   // fade in once
@@ -147,25 +199,26 @@
     stop() {
       this.running = false; cancelAnimationFrame(this.raf);
       try { this.video.pause(); } catch (e) {}
-      this.stopMusic();
+      this.stopMusic(); this.stopVoice();
       if (this.audio) { try { this.audio.close(); } catch (e) {} this.audio = null; }
     }
     play() {
       const p = this.video.play(); if (p && p.catch) p.catch(() => {});
-      if (!this.musicNode) this.startMusic();
+      if (!this.musicNode) { this.startMusic(); this.startVoice(null); }
     }
-    pause() { this.video.pause(); this.stopMusic(); }
-    restart() { this.t0 = performance.now(); this.video.currentTime = 0; this.stopMusic(); this.play(); }
+    pause() { this.video.pause(); this.stopMusic(); this.stopVoice(); }
+    restart() { this.t0 = performance.now(); this.video.currentTime = 0; this.stopMusic(); this.stopVoice(); this.play(); }
 
     /* Records `seconds` of the preview (template loops if shorter), with music
        when withMusic is true and music is loaded. Resolves to a Blob. */
     exportClip(seconds, withMusic, onProgress) {
       return new Promise((resolve, reject) => {
-        const useAudio = !!(withMusic && this.musicBuffer && this.audio && this.audio.createMediaStreamDestination);
+        const hasVoice = !!this.voiceBuffer;
+        const useAudio = !!(((withMusic && this.musicBuffer) || hasVoice) && this.audio && this.audio.createMediaStreamDestination);
         const mime = pickMime(useAudio);
         if (!mime || !this.canvas.captureStream) return reject(new Error("unsupported"));
         const v = this.video;
-        const total = Math.max(3, seconds || 12);
+        const total = Math.max(3, seconds || 12, hasVoice ? Math.ceil(this.voiceSeconds() + this.voiceDelay + 1.6) : 0);
         const vstream = this.canvas.captureStream(30);
         let dest = null, gain = null;
         const tracks = [...vstream.getVideoTracks()];
@@ -180,22 +233,23 @@
         const chunks = [];
         rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
         let tick = 0, timer = 0;
+        this.lastTotal = total;
         rec.onstop = () => {
           clearInterval(tick); clearTimeout(timer);
           vstream.getTracks().forEach(t => t.stop());
           if (dest) dest.stream.getTracks().forEach(t => t.stop());
-          this.startMusic();                       // resume normal preview sound
+          this.stopVoice(); this.startMusic();     // resume normal preview sound
           const blob = new Blob(chunks, { type: mime.split(";")[0] });
           blob.size ? resolve({ blob, hasAudio: useAudio, mime }) : reject(new Error("empty recording"));
         };
         const begin = () => {
           this.t0 = performance.now();
           if (useAudio) {
-            gain = this.startMusic(dest, 0);
+            gain = withMusic && this.musicBuffer ? this.startMusic(dest, 0) : null;
+            if (hasVoice) this.startVoice(dest, this.voiceDelay);
             // gentle fade-out over the last 1.2 s
             const now = this.audio.currentTime;
-            gain.gain.setValueAtTime(this.volume, now + Math.max(0, total - 1.2));
-            gain.gain.linearRampToValueAtTime(0.0001, now + total);
+            if (gain) { gain.gain.setValueAtTime(this.volume, now + Math.max(0, total - 1.2)); gain.gain.linearRampToValueAtTime(0.0001, now + total); }
           }
           rec.start(250);
           const p = v.play(); if (p && p.catch) p.catch(() => {});
@@ -203,7 +257,7 @@
           tick = setInterval(() => onProgress && onProgress(Math.min(1, (performance.now() - startedAt) / (total * 1000))), 200);
           timer = setTimeout(() => { if (rec.state !== "inactive") rec.stop(); }, total * 1000);
         };
-        v.loop = true; v.pause(); this.stopMusic();
+        v.loop = true; v.pause(); this.stopMusic(); this.stopVoice();
         if (v.currentTime === 0) begin();
         else { v.addEventListener("seeked", begin, { once: true }); v.currentTime = 0; }
       });

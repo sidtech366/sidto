@@ -58,7 +58,7 @@
     if (f.recurrence === "once" && f.verified === false) meta.push(`<span class="tag warn">${esc(t("unverified"))}</span>`);
     return `<article class="card">
       <button class="card-media" data-poster="${esc(f.id)}" aria-label="${esc(t("make_poster"))}: ${esc(Data.text(f.name, lang))}">
-        <img class="bg" src="${esc(img)}" alt="" loading="lazy">
+        <img class="bg" src="${esc(img)}" alt="" loading="lazy"${Data.isDeity(img) ? ` onerror="this.onerror=null;this.src='${esc(Data.fallbackFor(img))}'"` : ""}>
         <span class="card-title">${esc(Data.text(f.name, lang))}</span>
         <span class="card-user">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : `<span class="ph">👤</span>`}<span>${esc(p.name || (lang === "hi" ? "आपका नाम" : "Your name"))}</span></span>
       </button>
@@ -83,7 +83,8 @@
     btn.disabled = true; const old = btn.textContent; btn.textContent = "⏳";
     try {
       const c = document.createElement("canvas");
-      await Poster.render(c, { bgUrl: Data.imageFor(f), title: Data.text(f.name, lang), wish: Data.text(f.wish, lang), name: p.name, tagline: p.tagline, photo: p.photo, prefs: Store.getPosterPrefs(), theme: Data.themeFor(f) });
+      const bu = Data.imageFor(f);
+      await Poster.render(c, { bgUrl: bu, deity: Data.isDeity(bu), fallbackUrl: Data.fallbackFor(bu), title: Data.text(f.name, lang), wish: Data.text(f.wish, lang), name: p.name, tagline: p.tagline, photo: p.photo, prefs: Store.getPosterPrefs(), theme: Data.themeFor(f) });
       const blob = await Poster.canvasToBlob(c);
       const r = await Poster.shareOrDownload(blob, `sidto-${f.id}.jpg`, Data.text(f.name, lang));
       if (r === "shared") toast(t("shared_ok")); else if (r === "downloaded") toast(t("share_fallback"), 4200);
@@ -196,7 +197,7 @@
             <div class="field"><span class="label">${esc(t("template"))}</span>
               <div class="thumbs" id="bgThumbs">
                 ${f.imageUrl ? `<button class="thumb" data-bg="${esc(f.imageUrl)}" style="background-image:url('${esc(f.imageUrl)}')" aria-label="Festival image"></button>` : ""}
-                ${tpls.map(tp => `<button class="thumb" data-bg="${esc(tp.url)}" style="background-image:url('${esc(tp.url)}')" aria-label="${esc(tp.name)}"></button>`).join("")}
+                ${tpls.map(tp => `<button class="thumb${tp.kind === "deity" ? " dv" : ""}" data-bg="${esc(tp.url)}" style="background-image:url('${esc(tp.thumb || tp.url)}')" aria-label="${esc(tp.name)}" title="${esc(tp.name)}"></button>`).join("")}
                 ${custom ? `<button class="thumb" data-bg="${esc(custom.dataUrl)}" style="background-image:url('${esc(custom.dataUrl)}')" aria-label="Your image"></button>` : ""}
                 <label class="thumb add" aria-label="${esc(t("upload_own"))}">+<input type="file" accept="image/*" id="bgUpload" hidden></label>
               </div><small>${esc(t("upload_own_hint"))}</small>
@@ -221,7 +222,7 @@
     const canvas = $("#posterCanvas");
     let pending = false;
     function opts() {
-      return { bgUrl, title: Data.text(f.name, wishLang), wish: Data.text(f.wish, wishLang), name: profile.name, tagline: profile.tagline, photo: profile.photo, prefs, theme };
+      return { bgUrl, deity: Data.isDeity(bgUrl), fallbackUrl: Data.fallbackFor(bgUrl), title: Data.text(f.name, wishLang), wish: Data.text(f.wish, wishLang), name: profile.name, tagline: profile.tagline, photo: profile.photo, prefs, theme };
     }
     function redraw() {
       if (pending) return; pending = true;
@@ -286,7 +287,10 @@
     let f = (id && Data.find(id)) || Data.find(todays[0]) || pub[0];
     const vids = Data.templates("video");
     const tracks = Data.templates("audio");
-    let tplId = (f && f.videoTemplateId && Data.template(f.videoTemplateId)) ? f.videoTemplateId : (vids[0] && vids[0].id);
+    const dvs = Data.deityTemplates();
+    const pickTpl = x => (x && Data.template(x.templateId) && Data.template(x.templateId).kind === "deity") ? x.templateId : ((x && x.videoTemplateId && Data.template(x.videoTemplateId)) ? x.videoTemplateId : (vids[0] && vids[0].id));
+    let tplId = pickTpl(f);
+    let stock = null;   // Pixabay से चुना वीडियो {url, name}
     const defaultMusic = () => {
       const tpl = Data.template(tplId) || {};
       const m = (f && f.musicId && Data.template(f.musicId)) ? f.musicId : (tpl.musicId && Data.template(tpl.musicId) ? tpl.musicId : (tracks[0] && tracks[0].id));
@@ -328,11 +332,16 @@
             <div class="field"><label for="vWish">${esc(t("video_choose"))}</label>
               <select id="vWish">${pub.map(x => `<option value="${esc(x.id)}" ${x.id === (f && f.id) ? "selected" : ""}>${todays.includes(x.id) ? "⭐ " : ""}${esc(Data.text(x.name, lang))}</option>`).join("")}</select></div>
             <div class="field"><label for="vTpl">${esc(t("video_template"))}</label>
-              <select id="vTpl">${vids.map(v => `<option value="${esc(v.id)}" ${v.id === tplId ? "selected" : ""}>${esc(v.name)}</option>`).join("")}<option value="__own">${esc(t("own_video"))}</option></select><input type="file" id="vOwnVid" accept="video/*" hidden>
+              <select id="vTpl">${dvs.length ? `<optgroup label="🙏 ${esc(t("deity_group"))}">${dvs.map(v => `<option value="${esc(v.id)}" ${v.id === tplId ? "selected" : ""}>🖼️ ${esc(v.name)}</option>`).join("")}</optgroup>` : ""}<optgroup label="🎞️ ${esc(t("video_group"))}">${vids.map(v => `<option value="${esc(v.id)}" ${v.id === tplId ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</optgroup><option value="__stock" ${CFG.pixabayKey ? "" : "hidden disabled"}>${esc(t("stock_video"))}</option><option value="__own">${esc(t("own_video"))}</option></select><input type="file" id="vOwnVid" accept="video/*" hidden>
+              <div id="vStock" hidden></div>
               <small id="vLicense"></small></div>
             <div class="field"><label for="vMusic">🎵 ${esc(t("music"))}</label>
               <select id="vMusic"><option value="">${esc(t("no_music"))}</option>${tracks.map(a => `<option value="${esc(a.id)}">${esc(Data.text(a.label, lang) || a.name)}</option>`).join("")}<option value="__own">${esc(t("own_music"))}</option></select><input type="file" id="vOwnMus" accept="audio/*" hidden>
               <small id="vMusicLicense"></small><small class="muted">${esc(t("own_file_hint"))}</small></div>
+            <div class="field voice-box"><span class="label">🎙️ ${esc(t("voice_title"))}</span>
+              <div class="btn-row"><button class="btn small" id="vRec">🎙️ ${esc(t("voice_rec"))}</button><label class="btn small secondary">📁 ${esc(t("voice_file"))}<input type="file" id="vVoiceFile" accept="audio/*" hidden></label><button class="btn small secondary" id="vVoicePlay" hidden>▶️</button><button class="btn small danger" id="vVoiceDel" hidden>✖</button></div>
+              <label class="check"><input type="checkbox" id="vVoiceFx" checked> ${esc(t("voice_fx"))}</label>
+              <small id="vVoiceSt" class="muted">${esc(t("voice_hint"))}</small></div>
             <div class="field"><label for="vVol">🔉 ${esc(t("volume"))}</label><input type="range" id="vVol" min="0" max="100" value="80"></div>
             <div class="field"><span class="label">${esc(t("frame_style"))}</span>
               <div class="seg" id="vFrame"><button data-v="band">🌈 ${esc(t("frame_band"))}</button><button data-v="classic">✨ ${esc(t("frame_classic"))}</button></div></div>
@@ -357,10 +366,21 @@
       const theme = Data.themeFor(Object.assign({}, f, { templateId: tplId }));
       await comp.setOverlay({ title: Data.text(f.name, lang), wish: Data.text(f.wish, lang), name: profile.name, tagline: profile.tagline, photo: profile.photo, prefs, theme });
     }
+    let tplSeq = 0;
     function applyTemplate() {
-      const tpl = tplId === "__own" ? (ownVid ? { url: ownVid.url, license: ownVid.name } : Data.template(vids[0].id)) : Data.template(tplId);
-      $("#vLicense").textContent = tpl && tpl.license ? (tplId === "__own" ? "📁 " : "© ") + tpl.license : "";
-      comp.setSource(tpl.url);
+      const seq = ++tplSeq, dt = Data.template(tplId);
+      if (dt && dt.kind === "deity") {            // 🙏 देवता-चित्र की चलती तस्वीर
+        $("#vLicense").textContent = "© " + dt.license;
+        comp.setSource(Data.template(vids[0].id).url);
+        Poster.loadImage(dt.url).then(img => { if (seq !== tplSeq) return; if (img) comp.setStill(img); else { comp.setStill(null); const fb = Data.template(dt.fallback); toast(t("deity_load_fail")); } });
+        const p = vEl.play(); if (p && p.catch) p.catch(() => {});
+        $("#vResult").innerHTML = ""; return;
+      }
+      comp.setStill(null);
+      const tpl = tplId === "__own" ? (ownVid ? { url: ownVid.url, license: ownVid.name } : Data.template(vids[0].id))
+        : tplId === "__stock" ? (stock ? { url: stock.url, license: stock.name, cors: true } : Data.template(vids[0].id)) : dt;
+      $("#vLicense").textContent = tpl && tpl.license ? (tplId === "__own" ? "📁 " : tplId === "__stock" ? "🎞️ " : "© ") + tpl.license : "";
+      comp.setSource(tpl.url, !!tpl.cors);
       const p = vEl.play(); if (p && p.catch) p.catch(() => {});
       $("#vResult").innerHTML = "";
     }
@@ -375,13 +395,67 @@
     function syncLen() { $all("#vLen button").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.v) === seconds)); }
     function syncPlayBtn() { const pb = $("#vPlay"); if (!pb) return; pb.innerHTML = vEl.paused ? "▶️ " + esc(t("play_music")) : "⏸️ " + esc(t("pause")); }
 
+    /* 🎞️ Pixabay — मुफ़्त, कॉपीराइट-फ्री असली वीडियो (Pixabay Content License) */
+    async function stockSearch(q) {
+      const box = $("#vStock"); box.hidden = false;
+      q = q || f.stockQuery || (Data.text(f.deity, "en") || "diya temple");
+      box.innerHTML = `<div class="stock-bar"><input id="vStockQ" value="${esc(q)}"><button class="btn small" id="vStockGo">🔎</button></div><p class="small muted">⏳</p>`;
+      $("#vStockGo").onclick = () => stockSearch($("#vStockQ").value.trim());
+      const key = "sidto.px." + q.toLowerCase();
+      let hits = null;
+      try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c && Date.now() - c.at < 864e5) hits = c.hits; } catch (e) {}
+      if (!hits) {
+        try {
+          const r = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(CFG.pixabayKey)}&q=${encodeURIComponent(q)}&per_page=12&safesearch=true`);
+          const j = await r.json(); hits = (j.hits || []).map(h => ({ id: h.id, url: (h.videos.medium || h.videos.small || h.videos.tiny).url, th: (h.videos.tiny && h.videos.tiny.thumbnail) || (h.videos.small && h.videos.small.thumbnail) || "", by: h.user, page: h.pageURL }));
+          try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), hits })); } catch (e) {}
+        } catch (e) { box.querySelector("p").textContent = "⚠️ " + t("stock_error"); return; }
+      }
+      box.querySelector("p").outerHTML = hits.length ? `<div class="stock-grid">${hits.map((h, i) => `<button data-i="${i}" style="background-image:url('${esc(h.th)}')" aria-label="video ${i + 1}"></button>`).join("")}</div><p class="small muted">Pixabay — ${esc(t("stock_note"))}</p>` : `<p class="small muted">${esc(t("stock_none"))}</p>`;
+      $all("#vStock .stock-grid button").forEach(b => b.onclick = () => { const h = hits[+b.dataset.i]; stock = { url: h.url, name: "Pixabay — " + h.by }; tplId = "__stock"; $("#vTpl").value = "__stock"; applyTemplate(); applyOverlay(); });
+    }
+
+    /* 🎙️ अपनी आवाज़ — रिकॉर्ड या फ़ाइल; फ़ोन में ही सेव (sidto.voice) */
+    let recState = null;
+    const voiceKey = "sidto.voice";
+    function voiceUi(has, msg) {
+      $("#vVoicePlay").hidden = !has; $("#vVoiceDel").hidden = !has;
+      $("#vVoiceSt").textContent = msg || (has ? "✅ " + t("voice_ready") + ` (${comp.voiceSeconds().toFixed(1)} s)` : t("voice_hint"));
+    }
+    async function useVoiceBlob(blob, save) {
+      try {
+        await comp.userGesture();
+        await comp.setVoice(await blob.arrayBuffer());
+        if (save) { const fr = new FileReader(); fr.onload = () => { try { localStorage.setItem(voiceKey, fr.result); } catch (e) {} }; fr.readAsDataURL(blob); }
+        voiceUi(true);
+      } catch (e) { voiceUi(false, "⚠️ " + t("voice_error")); }
+    }
+    $("#vRec").onclick = async () => {
+      if (recState) { recState.rec.stop(); return; }
+      try {
+        const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        const rec = new MediaRecorder(st), ch = [];
+        rec.ondataavailable = e => e.data.size && ch.push(e.data);
+        rec.onstop = () => { st.getTracks().forEach(x => x.stop()); clearInterval(recState.tm); recState = null; $("#vRec").innerHTML = "🎙️ " + esc(t("voice_rec")); useVoiceBlob(new Blob(ch, { type: rec.mimeType || "audio/webm" }), true); };
+        rec.start(); const t0 = Date.now();
+        recState = { rec, tm: setInterval(() => { const sec = Math.round((Date.now() - t0) / 1000); $("#vVoiceSt").textContent = "🔴 " + t("voice_recording") + " " + sec + " s"; if (sec >= 30) rec.stop(); }, 300) };
+        $("#vRec").innerHTML = "⏹️ " + esc(t("voice_stop"));
+      } catch (e) { voiceUi(false, "⚠️ " + t("voice_mic_error")); }
+    };
+    $("#vVoiceFile").onchange = e => { const fl = e.target.files[0]; if (fl) useVoiceBlob(fl, fl.size < 1500000); };
+    $("#vVoiceDel").onclick = () => { comp.setVoice(null); try { localStorage.removeItem(voiceKey); } catch (e) {} voiceUi(false); };
+    $("#vVoicePlay").onclick = async () => { await comp.userGesture(); comp.startVoice(null, 0); };
+    $("#vVoiceFx").onchange = e => { comp.voiceFx = e.target.checked; voiceUi(!!comp.voiceBuffer); };
+    try { const saved = localStorage.getItem(voiceKey); if (saved) fetch(saved).then(r => r.blob()).then(b => useVoiceBlob(b, false)); } catch (e) {}
+
     $("#vWish").onchange = e => {
       f = Data.find(e.target.value);
-      if (f.videoTemplateId && Data.template(f.videoTemplateId)) { tplId = f.videoTemplateId; $("#vTpl").value = tplId; applyTemplate(); }
+      if (tplId !== "__own" && tplId !== "__stock") { const nt = pickTpl(f); if (nt && nt !== tplId) { tplId = nt; $("#vTpl").value = tplId; applyTemplate(); } }
       if (!musicTouched) { musicId = defaultMusic(); applyMusic(); }
       applyOverlay();
     };
-    $("#vTpl").onchange = e => { if (e.target.value === "__own" && !ownVid) { $("#vTpl").value = tplId; $("#vOwnVid").click(); return; } tplId = e.target.value; applyTemplate(); if (!musicTouched) { musicId = defaultMusic(); applyMusic(); } applyOverlay(); };
+    $("#vTpl").onchange = e => { if (e.target.value === "__own" && !ownVid) { $("#vTpl").value = tplId; $("#vOwnVid").click(); return; }
+      if (e.target.value === "__stock") { $("#vTpl").value = tplId; stockSearch(); return; } tplId = e.target.value; applyTemplate(); if (!musicTouched) { musicId = defaultMusic(); applyMusic(); } applyOverlay(); };
     $("#vMusic").onchange = async e => { if (e.target.value === "__own" && !ownMus) { $("#vMusic").value = musicId; $("#vOwnMus").click(); return; } musicTouched = true; musicId = e.target.value; await comp.userGesture(); applyMusic(); };
     $("#vOwnMus").onchange = async e => { const fl = e.target.files[0]; if (!fl) return; if (ownMus) URL.revokeObjectURL(ownMus.url); ownMus = { url: URL.createObjectURL(fl), name: fl.name }; musicTouched = true; musicId = "__own"; await comp.userGesture(); applyMusic(); };
     $("#vOwnVid").onchange = e => { const fl = e.target.files[0]; if (!fl) return; if (ownVid) URL.revokeObjectURL(ownVid.url); ownVid = { url: URL.createObjectURL(fl), name: fl.name }; tplId = "__own"; $("#vTpl").value = "__own"; applyTemplate(); applyOverlay(); };
