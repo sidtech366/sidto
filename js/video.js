@@ -187,6 +187,11 @@
       P.drawTitleBlock(ctx, o, VW, VH);
       P.drawUser(ctx, Object.assign({}, o, { photoImg: this.photoImg }), VW, VH);
       ctx.restore();
+      if (this.credit && !this.still) {     // मुफ़्त-लाइसेंस वीडियो का श्रेय (ज़रूरी)
+        ctx.save(); ctx.font = '600 11px "Mukta", sans-serif'; ctx.textAlign = "left"; ctx.textBaseline = "top";
+        ctx.fillStyle = "rgba(0,0,0,.45)"; const w = Math.min(VW - 16, ctx.measureText(this.credit).width + 10); ctx.fillRect(8, 8, w, 17);
+        ctx.fillStyle = "#fff"; ctx.fillText(this.credit, 13, 10, VW - 26); ctx.restore();
+      }
     }
 
     start() {

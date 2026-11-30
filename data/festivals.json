@@ -416,7 +416,8 @@
       "status": "published",
       "verified": true,
       "createdAt": "2026-10-20",
-      "musicId": "aud-surya"
+      "musicId": "aud-surya",
+      "stockQuery": "sunrise"
     },
     {
       "id": "good-night",
@@ -446,7 +447,8 @@
       "aiPrompt": "Serene full moon night sky with stars over a quiet village temple, deep indigo tones, soft glow",
       "status": "published",
       "verified": true,
-      "createdAt": "2026-10-20"
+      "createdAt": "2026-10-20",
+      "stockQuery": "night sky stars"
     },
     {
       "id": "weekday-sun",
@@ -480,7 +482,8 @@
       "status": "published",
       "verified": true,
       "createdAt": "2026-10-20",
-      "musicId": "aud-surya"
+      "musicId": "aud-surya",
+      "stockQuery": "Ganga sunrise"
     },
     {
       "id": "weekday-mon",
@@ -515,7 +518,8 @@
       "status": "published",
       "verified": true,
       "createdAt": "2026-10-20",
-      "musicId": "aud-shiv"
+      "musicId": "aud-shiv",
+      "stockQuery": "Shiva temple"
     },
     {
       "id": "weekday-tue",
@@ -550,7 +554,8 @@
       "status": "published",
       "verified": true,
       "createdAt": "2026-10-20",
-      "musicId": "aud-ram"
+      "musicId": "aud-ram",
+      "stockQuery": "Hanuman"
     },
     {
       "id": "weekday-wed",
@@ -585,7 +590,8 @@
       "status": "published",
       "verified": true,
       "createdAt": "2026-10-20",
-      "musicId": "aud-ganesh"
+      "musicId": "aud-ganesh",
+      "stockQuery": "Ganesh"
     },
     {
       "id": "weekday-thu",
@@ -620,7 +626,8 @@
       "status": "published",
       "verified": true,
       "createdAt": "2026-10-20",
-      "musicId": "aud-vishnu"
+      "musicId": "aud-vishnu",
+      "stockQuery": "aarti"
     },
     {
       "id": "weekday-fri",
@@ -655,7 +662,8 @@
       "status": "published",
       "verified": true,
       "createdAt": "2026-10-20",
-      "musicId": "aud-lakshmi"
+      "musicId": "aud-lakshmi",
+      "stockQuery": "Diwali diya"
     },
     {
       "id": "weekday-sat",
@@ -689,7 +697,8 @@
       "status": "published",
       "verified": true,
       "createdAt": "2026-10-20",
-      "musicId": "aud-ram"
+      "musicId": "aud-ram",
+      "stockQuery": "temple bell"
     },
     {
       "id": "dussehra-2026",
@@ -1269,7 +1278,8 @@
       "status": "published",
       "verified": true,
       "createdAt": "2026-10-20",
-      "musicId": "aud-utsav"
+      "musicId": "aud-utsav",
+      "stockQuery": "candles celebration"
     },
     {
       "id": "anniversary",
@@ -1300,7 +1310,8 @@
       "status": "published",
       "verified": true,
       "createdAt": "2026-10-20",
-      "musicId": "aud-utsav"
+      "musicId": "aud-utsav",
+      "stockQuery": "flowers"
     },
     {
       "id": "griha-pravesh",
@@ -1330,7 +1341,8 @@
       "aiPrompt": "Kalash with mango leaves and coconut at a decorated doorway, rangoli, auspicious morning",
       "status": "published",
       "verified": true,
-      "createdAt": "2026-10-20"
+      "createdAt": "2026-10-20",
+      "stockQuery": "diya rangoli"
     }
   ]
 }

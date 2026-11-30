@@ -332,7 +332,7 @@
             <div class="field"><label for="vWish">${esc(t("video_choose"))}</label>
               <select id="vWish">${pub.map(x => `<option value="${esc(x.id)}" ${x.id === (f && f.id) ? "selected" : ""}>${todays.includes(x.id) ? "⭐ " : ""}${esc(Data.text(x.name, lang))}</option>`).join("")}</select></div>
             <div class="field"><label for="vTpl">${esc(t("video_template"))}</label>
-              <select id="vTpl">${dvs.length ? `<optgroup label="🙏 ${esc(t("deity_group"))}">${dvs.map(v => `<option value="${esc(v.id)}" ${v.id === tplId ? "selected" : ""}>🖼️ ${esc(v.name)}</option>`).join("")}</optgroup>` : ""}<optgroup label="🎞️ ${esc(t("video_group"))}">${vids.map(v => `<option value="${esc(v.id)}" ${v.id === tplId ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</optgroup><option value="__stock" ${(CFG.pexelsKey || CFG.pixabayKey) ? "" : "hidden disabled"}>${esc(t("stock_video"))}</option><option value="__own">${esc(t("own_video"))}</option></select><input type="file" id="vOwnVid" accept="video/*" hidden>
+              <select id="vTpl">${dvs.length ? `<optgroup label="🙏 ${esc(t("deity_group"))}">${dvs.map(v => `<option value="${esc(v.id)}" ${v.id === tplId ? "selected" : ""}>🖼️ ${esc(v.name)}</option>`).join("")}</optgroup>` : ""}<optgroup label="🎞️ ${esc(t("video_group"))}">${vids.map(v => `<option value="${esc(v.id)}" ${v.id === tplId ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</optgroup><option value="__stock">${esc(t("stock_video"))}</option><option value="__own">${esc(t("own_video"))}</option></select><input type="file" id="vOwnVid" accept="video/*" hidden>
               <div id="vStock" hidden></div>
               <small id="vLicense"></small></div>
             <div class="field"><label for="vMusic">🎵 ${esc(t("music"))}</label>
@@ -380,6 +380,7 @@
       const tpl = tplId === "__own" ? (ownVid ? { url: ownVid.url, license: ownVid.name } : Data.template(vids[0].id))
         : tplId === "__stock" ? (stock ? { url: stock.url, license: stock.name, cors: true } : Data.template(vids[0].id)) : dt;
       $("#vLicense").textContent = tpl && tpl.license ? (tplId === "__own" ? "📁 " : tplId === "__stock" ? "🎞️ " : "© ") + tpl.license : "";
+      comp.credit = tplId === "__stock" && stock ? stock.credit || "" : "";
       comp.setSource(tpl.url, !!tpl.cors);
       const p = vEl.play(); if (p && p.catch) p.catch(() => {});
       $("#vResult").innerHTML = "";
@@ -401,7 +402,7 @@
       q = q || f.stockQuery || (Data.text(f.deity, "en") || "diya temple");
       box.innerHTML = `<div class="stock-bar"><input id="vStockQ" value="${esc(q)}"><button class="btn small" id="vStockGo">🔎</button></div><p class="small muted">⏳</p>`;
       $("#vStockGo").onclick = () => stockSearch($("#vStockQ").value.trim());
-      const key = "sidto.px." + (CFG.pexelsKey ? "pe." : "") + q.toLowerCase();
+      const key = "sidto.px." + (CFG.pexelsKey ? "pe." : CFG.pixabayKey ? "" : "wc.") + q.toLowerCase();
       let hits = null;
       try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c && Date.now() - c.at < 864e5) hits = c.hits; } catch (e) {}
       if (!hits) {
@@ -415,6 +416,22 @@
               const pick = fs.filter(x => (x.width || 0) >= 480 && (x.width || 0) <= 1080).sort((a, b) => (a.width || 0) - (b.width || 0))[0] || fs[0];
               return pick ? { id: v.id, url: pick.link, th: v.image || "", by: (v.user && v.user.name) || "Pexels", src: "Pexels" } : null;
             }).filter(Boolean);
+          } else if (!CFG.pixabayKey) {   // 🆓 Wikimedia Commons — बिना key, मुफ़्त लाइसेंस वाले वीडियो (श्रेय ज़रूरी)
+            const u = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=20"
+              + "&gsrsearch=" + encodeURIComponent(q + " filetype:video") + "&prop=videoinfo&viprop=url|size|derivatives|extmetadata&viurlwidth=320"
+              + "&viextmetadatafilter=LicenseShortName|Artist";
+            const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status);
+            const j = await r.json(), pages = Object.values((j.query && j.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+            const strip = x => String(x || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+            hits = pages.map(pg => {
+              const vi = pg.videoinfo && pg.videoinfo[0]; if (!vi) return null;
+              const dur = Number(vi.duration) || 0; if (dur && (dur < 3 || dur > 600)) return null;
+              const der = (vi.derivatives || []).filter(d => /webm|mp4/.test(d.type || "") && (d.height || 0) >= 360 && (d.height || 0) <= 720).sort((a, b) => (a.height || 0) - (b.height || 0));
+              const src = (der.find(d => (d.height || 0) >= 480) || der[0] || {}).src || (/\.(webm|mp4)$/i.test(vi.url) ? vi.url : "");
+              if (!src) return null;
+              const em = vi.extmetadata || {}, lic = em.LicenseShortName ? em.LicenseShortName.value : "", by = strip(em.Artist && em.Artist.value) || "Wikimedia Commons";
+              return { id: pg.pageid, url: src, th: vi.thumburl || "", by: by + (lic ? " (" + lic + ")" : ""), src: "Wikimedia Commons", credit: true };
+            }).filter(Boolean).slice(0, 12);
           } else {
             const r = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(CFG.pixabayKey)}&q=${encodeURIComponent(q)}&per_page=12&safesearch=true`);
             const j = await r.json(); hits = (j.hits || []).map(h => ({ id: h.id, url: (h.videos.medium || h.videos.small || h.videos.tiny).url, th: (h.videos.tiny && h.videos.tiny.thumbnail) || (h.videos.small && h.videos.small.thumbnail) || "", by: h.user, src: "Pixabay" }));
@@ -422,8 +439,8 @@
           try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), hits })); } catch (e) {}
         } catch (e) { box.querySelector("p").textContent = "⚠️ " + t("stock_error"); return; }
       }
-      box.querySelector("p").outerHTML = hits.length ? `<div class="stock-grid">${hits.map((h, i) => `<button data-i="${i}" style="background-image:url('${esc(h.th)}')" aria-label="video ${i + 1}"></button>`).join("")}</div><p class="small muted">${CFG.pexelsKey ? 'Videos provided by <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>' : "Pixabay"} — ${esc(t("stock_note"))}</p>` : `<p class="small muted">${esc(t("stock_none"))}</p>`;
-      $all("#vStock .stock-grid button").forEach(b => b.onclick = () => { const h = hits[+b.dataset.i]; stock = { url: h.url, name: (h.src || "Pixabay") + " — " + h.by }; tplId = "__stock"; $("#vTpl").value = "__stock"; applyTemplate(); applyOverlay(); });
+      box.querySelector("p").outerHTML = hits.length ? `<div class="stock-grid">${hits.map((h, i) => `<button data-i="${i}" style="background-image:url('${esc(h.th)}')" aria-label="video ${i + 1}"></button>`).join("")}</div><p class="small muted">${CFG.pexelsKey ? 'Videos provided by <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a> — ' + esc(t("stock_note")) : CFG.pixabayKey ? "Pixabay — " + esc(t("stock_note")) : "Wikimedia Commons — " + esc(t("stock_commons"))}</p>` : `<p class="small muted">${esc(t("stock_none"))}</p>`;
+      $all("#vStock .stock-grid button").forEach(b => b.onclick = () => { const h = hits[+b.dataset.i]; stock = { url: h.url, name: (h.src || "Pixabay") + " — " + h.by, credit: h.credit ? "🎞️ " + h.by + " / Wikimedia Commons" : "" }; tplId = "__stock"; $("#vTpl").value = "__stock"; applyTemplate(); applyOverlay(); });
     }
 
     /* 🎙️ अपनी आवाज़ — रिकॉर्ड या फ़ाइल; फ़ोन में ही सेव (sidto.voice) */
