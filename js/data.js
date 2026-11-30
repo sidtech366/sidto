@@ -37,6 +37,8 @@
   };
 
   let dataset = null;
+  /* असली पंचांग (ऋषिकेश) से आज/पिछले/आने वाले व्रत-त्योहार — js/autocal.js */
+  function autoCal() { try { if (window.SidtoAutoCal) window.SidtoAutoCal.augment(dataset); } catch (e) { console.warn("autocal", e); } }
   let usingDraft = false;
 
   const Data = {
@@ -47,12 +49,12 @@
     async load(opts) {
       opts = opts || {};
       const draft = opts.ignoreDraft ? null : window.SidtoStore.getDraft();
-      if (draft && draft.festivals) { dataset = draft; usingDraft = true; return dataset; }
+      if (draft && draft.festivals) { dataset = draft; usingDraft = true; autoCal(); return dataset; }
       const res = await fetch(CFG.festivalDataUrl + "?v=" + Date.now(), { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const json = await res.json();
       if (!json || !Array.isArray(json.festivals)) throw new Error("Bad data shape");
-      dataset = json; usingDraft = false;
+      dataset = json; usingDraft = false; autoCal();
       return dataset;
     },
     async loadPublished() {

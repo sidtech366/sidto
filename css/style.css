@@ -268,3 +268,24 @@ hr.soft { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
   .toast { bottom: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ===== v4 — प्रीमियम रंगीन रूप (Crafto-स्टाइल) ===== */
+.app-header { background: linear-gradient(115deg, #4A0E1F 0%, #9B1B4B 38%, #E8175D 62%, #FF7A00 100%); }
+.app-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #FFE48A, #FF9F1C, #FFE48A); }
+.card { border: 1px solid #F6E3CF; box-shadow: 0 10px 26px -14px rgba(122, 30, 44, .45); transition: transform .12s; }
+.card:active { transform: scale(.98); }
+.card-user { left: 0; right: 0; bottom: 0; padding: 7px 10px; background: linear-gradient(90deg, #FF7A00, #E8175D 55%, #6A1FD1); border-top: 2px solid #FFD95A; }
+.card-user span { text-shadow: none; color: #fff; }
+.card-media::after { background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,0) 32%); }
+.card-actions .a-poster { background: linear-gradient(135deg, #FF7A00, #E8175D); box-shadow: 0 6px 14px -8px #E8175D; }
+.card-actions .a-share { flex: 1; background: linear-gradient(135deg, #25D366, #128C7E); color: #fff; box-shadow: 0 6px 14px -8px #128C7E; }
+.card-actions .a-poster { flex: 0 0 42px; }
+.card-actions .a-video { flex: 0 0 42px; }
+#avModeBar { display: none !important; }
+.card-actions .a-video { background: #F1E8FF; color: #6A1FD1; }
+.hero { border: 2px solid #FFD95A; box-shadow: 0 16px 34px -16px rgba(232, 23, 93, .55); }
+.day-chip[aria-pressed="true"] { background: linear-gradient(160deg, #E8175D, #7A1E2C) !important; color: #fff; }
+.cat-tile { background: linear-gradient(160deg, #fff, #FFF4E6); }
+.av-link { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(120deg, #FFF1F6, #F3ECFF); border: 1px solid #E9D5FF; color: #5B21B6; font-weight: 700; font-size: 14px; }
+html.in-av .admin-link { display: none; }
+html.in-av .app-header { padding-top: 8px; }

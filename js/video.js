@@ -133,9 +133,8 @@
       ctx.globalAlpha = Math.min(1, (performance.now() - this.t0) / 800);   // fade in once
       P.drawScrims(ctx, VW, VH, o.prefs);
       P.drawTitleBlock(ctx, o, VW, VH);
-      P.drawIdentity(ctx, Object.assign({}, o, { photoImg: this.photoImg }), VW, VH);
+      P.drawUser(ctx, Object.assign({}, o, { photoImg: this.photoImg }), VW, VH);
       ctx.restore();
-      P.drawBrand(ctx, VW, VH);
     }
 
     start() {

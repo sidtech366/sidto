@@ -206,6 +206,52 @@
     if (showPhoto) drawCirclePhoto(ctx, o.photoImg, px, cy, r, o.theme.accent, scale);
   }
 
+
+  /* 🌈 Crafto जैसी रंगीन नाम-पट्टी: नीचे पूरी चौड़ाई की पट्टी, बाएँ गोल फ़ोटो, नाम + दूसरी पंक्ति */
+  function drawBand(ctx, o, w, h) {
+    const p = o.prefs, scale = w / W, bh = Math.round(Math.max(170, Math.min(230, p.fontSize * 2.6)) * scale), y = h - bh;
+    const showPhoto = p.showPhoto && o.photoImg, showName = p.showName && o.name;
+    ctx.save();
+    const g = ctx.createLinearGradient(0, y, w, h);
+    g.addColorStop(0, "#FF7A00"); g.addColorStop(0.45, "#E8175D"); g.addColorStop(1, "#6A1FD1");
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 26 * scale; ctx.shadowOffsetY = -4 * scale;
+    ctx.beginPath(); ctx.moveTo(0, y + 26 * scale); ctx.quadraticCurveTo(w / 2, y - 22 * scale, w, y + 26 * scale); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+    ctx.fillStyle = g; ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.lineWidth = Math.max(3, 7 * scale); ctx.strokeStyle = goldGradient(ctx, 0, y, w, y + 20 * scale);
+    ctx.beginPath(); ctx.moveTo(0, y + 26 * scale); ctx.quadraticCurveTo(w / 2, y - 22 * scale, w, y + 26 * scale); ctx.stroke();
+    // हल्की चमक व बिंदु
+    ctx.globalAlpha = 0.18; ctx.fillStyle = "#fff";
+    for (let i = 0; i < 14; i++) { ctx.beginPath(); ctx.arc((i + 0.5) * w / 14, h - 14 * scale, 3 * scale, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    const r = Math.round(bh * 0.44), px = 36 * scale + r, py = y + bh * 0.5;
+    let tx = showPhoto ? px + r + 34 * scale : 54 * scale;
+    if (showName) {
+      const maxW = w - tx - 40 * scale;
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      const fs = fitFont(ctx, o.name, '"Mukta", sans-serif', 800, Math.min(p.fontSize * 1.05 * scale, bh * 0.42), maxW, 18);
+      ctx.font = `800 ${fs}px "Mukta", sans-serif`;
+      const ny = o.tagline ? y + bh * 0.42 : y + bh * 0.55;
+      shadowText(ctx, o.name, tx, ny, p.color || "#FFFFFF", 10 * scale);
+      if (o.tagline) {
+        const ts = fitFont(ctx, o.tagline, '"Mukta", sans-serif', 600, fs * 0.52, maxW, 12);
+        ctx.font = `600 ${ts}px "Mukta", sans-serif`;
+        shadowText(ctx, o.tagline, tx, ny + fs * 0.5 + ts * 0.75, "#FFF1B8", 6 * scale);
+      }
+    }
+    ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.globalAlpha = 0.7;
+    ctx.font = `700 ${Math.max(10, Math.round(20 * scale))}px "Mukta", sans-serif`; ctx.fillStyle = "#FFE9A8";
+    ctx.fillText("Sidto", w - 22 * scale, h - 16 * scale);
+    ctx.restore();
+    if (showPhoto) drawCirclePhoto(ctx, o.photoImg, px, py, r, o.theme && o.theme.accent, scale);
+  }
+  /* फ्रेम के हिसाब से नाम-फ़ोटो (पट्टी या क्लासिक) — पोस्टर व वीडियो दोनों में */
+  function drawUser(ctx, o, w, h) {
+    if (o.prefs.frame === "classic") { drawIdentity(ctx, o, w, h); drawBrand(ctx, w, h); }
+    else if ((o.prefs.showName && o.name) || (o.prefs.showPhoto && o.photoImg)) drawBand(ctx, o, w, h);
+    else drawBrand(ctx, w, h);
+  }
+
   function drawTitleBlock(ctx, o, w, h) {
     const scale = w / W;
     const tall = h / w > 1.5;
@@ -257,8 +303,7 @@
     if (bg) drawCover(ctx, bg, 0, 0, W, H);
     drawScrims(ctx, W, H, o.prefs);
     drawTitleBlock(ctx, o, W, H);
-    drawIdentity(ctx, Object.assign({}, o, { photoImg }), W, H);
-    drawBrand(ctx, W, H);
+    drawUser(ctx, Object.assign({}, o, { photoImg }), W, H);
     return { bgLoaded: !!bg };
   }
 
@@ -267,6 +312,8 @@
   }
 
   function download(blob, filename) {
+    const BR = window.SidtoBridge;
+    if (BR && BR.inApp && BR.linked) { BR.sendFile(blob, filename, "Sidto"); return; }
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
@@ -275,6 +322,8 @@
 
   /* Share a file if the browser supports it, otherwise download it. */
   async function shareOrDownload(blob, filename, title) {
+    const BR = window.SidtoBridge;   // Astro Vikass ऐप के अंदर ➜ ऐप से शेयर
+    if (BR && BR.inApp && BR.linked) { const r = await BR.sendFile(blob, filename, title); if (r) return r; }
     const file = new File([blob], filename, { type: blob.type });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: title || "Sidto" }); return "shared"; }
@@ -284,5 +333,5 @@
     return "downloaded";
   }
 
-  window.SidtoPoster = { W, H, render, loadImage, ensureFonts, drawCover, drawIdentity, drawTitleBlock, drawScrims, drawBrand, canvasToBlob, download, shareOrDownload };
+  window.SidtoPoster = { W, H, render, loadImage, ensureFonts, drawCover, drawIdentity, drawUser, drawTitleBlock, drawScrims, drawBrand, canvasToBlob, download, shareOrDownload };
 })();
