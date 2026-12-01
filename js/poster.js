@@ -254,7 +254,9 @@
     const PL = palOf(o && o.prefs); g.addColorStop(0, `rgba(${PL.ray},.2)`); g.addColorStop(1, "rgba(20,0,8,.55)");
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     // 2) फ्रेम का आकार
-    const top = tall ? h * .2 : h * .265, bottom = Math.max(top + h * .3, bandTopFor(o, w, h));
+    o._dv = true;
+    const res = bottomReserve(ctx, o, w, h);
+    const top = tall ? h * .2 : h * .265, bottom = Math.max(top + h * .28, bandTopFor(o, w, h) - res);
     const maxH = bottom - top, maxW = w * .8, ar = sw / sh;
     let fh = maxH, fw = fh * ar; if (fw > maxW) { fw = maxW; fh = fw / ar; }
     const fx = (w - fw) / 2, fy = top + (maxH - fh) / 2, cx = w / 2, cy = fy + fh * .42;
@@ -388,32 +390,65 @@
       },
       text(ctx, l, x, y, fs, s) { ctx.fillStyle = "#FFF3D1"; ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 4 * s; ctx.fillText(l, x, y); ctx.shadowColor = "transparent"; } }
   };
+  /* कोट का माप — पूरा श्लोक, पर तय ऊँचाई (maxH) के भीतर; अक्षर ज़रूरत हो तो छोटे */
+  function quoteShown(o) { const p = o.prefs || {}, q = o.quote; return !!(q && q.t && p.showQuote !== false && !muhuratShown(o)); }
+  function muhuratShown(o) { const p = o.prefs || {}; return !!(o.muhurat && o.muhurat.rows && o.muhurat.rows.length && p.showMuhurat !== false); }
+  function quoteLayout(ctx, o, w, h, maxH, maxBW) {
+    const p = o.prefs || {}, q = o.quote, S = QSTYLES[styleOf(p)] || QSTYLES.scroll, s = w / W;
+    const ck = [q.t, styleOf(p), w, h, maxH | 0, maxBW | 0].join("|");          // वीडियो में हर फ्रेम दोबारा न नापें
+    if (o._qc && o._qc.k === ck) return o._qc.v;
+    const v = quoteLayoutRaw(ctx, S, q, s, maxH, maxBW); o._qc = { k: ck, v }; return v;
+  }
+  function quoteLayoutRaw(ctx, S, q, s, maxH, maxBW) {
+    const given = String(q.t).split("\n").length, maxL = Math.max(4, given * 2);
+    let fs = S.size * s, L;
+    for (;;) {
+      const k = Math.max(.55, fs / (S.size * s)), px = (S.bg ? S.px : S.px * .6) * s * k, py = S.py * s * k;
+      const maxW = maxBW - px * 2;
+      ctx.font = `${S.wt} ${fs}px ${S.f}`;
+      const lines = wrapLines(ctx, q.t, maxW), lh = fs * (S.lh || 1.38), srcFs = Math.max(11 * s, fs * .42);
+      const tw = Math.max(...lines.map(l => ctx.measureText(l).width)), bh = lines.length * lh + py * 2 + (q.src ? srcFs * 1.7 : 0);
+      L = { S, s, fs, lines, lh, srcFs, px, py, bw: Math.min(maxBW, tw + px * 2), bh };
+      if ((lines.length <= maxL && tw <= maxW + .5 && bh <= maxH) || fs < 12 * s) break;
+      fs -= 1.5 * s;
+    }
+    return L;
+  }
+  function muhuratDims(o, w) { const s = w / W, M = o.muhurat, c = o._dv ? .84 : 1; return { hh: 58 * s * c, rh: 62 * s * c, fh: 36 * s * c, pad: 10 * s, c, ph: (58 * c + M.rows.length * 62 * c + 36 * c + 10) * s }; }
+  /* देवता-चित्र वाले दृश्य में नीचे कितनी जगह छोड़ें ताकि चित्र पर कुछ न छपे */
+  function bottomReserve(ctx, o, w, h) {
+    const s = w / W;
+    if (muhuratShown(o)) return muhuratDims(o, w).ph + 16 * s;
+    if (quoteShown(o)) { ctx.save(); const L = quoteLayout(ctx, o, w, h, h * (h / w > 1.5 ? .2 : .24), w * .9); ctx.restore(); return L.bh + 34 * s; }
+    return 0;
+  }
   function drawQuote(ctx, o, w, h, t) {
-    const p = o.prefs || {}, q = o.quote;
-    if (!q || !q.t || p.showQuote === false) return;
-    if (o.muhurat && o.muhurat.rows && o.muhurat.rows.length && p.showMuhurat !== false) return;   // मुहूर्त वाले दिन कोट की जगह मुहूर्त
-    const S = QSTYLES[styleOf(p)] || QSTYLES.scroll, s = w / W;
+    if (!quoteShown(o)) return;
+    const p = o.prefs || {}, q = o.quote, s = w / W;
     let a = 1, dy = 0;
     if (t != null) { const k = Math.min(1, Math.max(0, (t - .9) / .9)); a = k; dy = (1 - (1 - Math.pow(1 - k, 3))) * 40 * s; }
     if (a <= 0) return;
-    ctx.save(); ctx.globalAlpha *= a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    const maxW = w * (S.bg ? .74 : .84), given = String(q.t).split("\n").length, maxL = Math.max(4, given);
-    // पूरा श्लोक हमेशा — अक्षर छोटे होंगे पर कोई पंक्ति कटेगी नहीं
-    let fs = S.size * s, lines;
-    for (;;) { ctx.font = `${S.wt} ${fs}px ${S.f}`; lines = wrapLines(ctx, q.t, maxW); if ((lines.length <= maxL && lines.every(l => ctx.measureText(l).width <= maxW)) || fs < 15 * s) break; fs -= 1.5 * s; }
-    const lh = fs * (S.lh || 1.38), srcFs = Math.max(12 * s, fs * .42), tw = Math.max(...lines.map(l => ctx.measureText(l).width));
-    const px = S.px * s, py = S.py * s, bw = Math.min(w * .9, tw + px * 2), bh = lines.length * lh + py * 2 + (q.src ? srcFs * 1.7 : 0);
-    let cy = h * ((p.quoteY || 69) / 100) + dy;
-    const lim = bandTopFor(o, w, h) - 14 * s; if (cy + bh / 2 > lim) cy = lim - bh / 2;     // नाम-पट्टी के नीचे न दबे
-    if (cy - bh / 2 < h * .2) cy = Math.min(lim - bh / 2, h * .2 + bh / 2);
+    ctx.save(); ctx.globalAlpha *= a;
+    // देवता-चित्र: चित्र के नीचे (चित्र पर नहीं); साधा बैकग्राउंड: स्लाइडर वाली जगह, ऊँचाई सीमित
+    const L = o._dv ? quoteLayout(ctx, o, w, h, h * (h / w > 1.5 ? .2 : .24), w * .9) : quoteLayout(ctx, o, w, h, h * .3, w * (L0(o) ? .9 : .86));
+    const { S, fs, lines, lh, srcFs, py, bw, bh } = L;
+    const lim = bandTopFor(o, w, h) - 14 * s;
+    let cy;
+    if (o._dv) cy = lim - 6 * s - bh / 2 + dy;
+    else {
+      cy = h * ((p.quoteY || 69) / 100) + dy;
+      if (cy + bh / 2 > lim) cy = lim - bh / 2;     // नाम-पट्टी के नीचे न दबे
+      if (cy - bh / 2 < h * .2) cy = Math.min(lim - bh / 2, h * .2 + bh / 2);
+    }
     const x = (w - bw) / 2, y = cy - bh / 2;
     if (S.rot) { ctx.translate(w / 2, cy); ctx.rotate(S.rot); ctx.translate(-w / 2, -cy); }
-    if (S.bg) { ctx.save(); S.bg(ctx, x, y, bw, bh, s, fs); ctx.restore(); }
-    ctx.font = `${S.wt} ${fs}px ${S.f}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (S.bg) { ctx.save(); S.bg(ctx, x, y, bw, bh, s * Math.max(.6, fs / (S.size * s)), fs); ctx.restore(); }
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
     lines.forEach((l, i) => { ctx.save(); ctx.font = `${S.wt} ${fs}px ${S.f}`; S.text(ctx, l, w / 2, y + py + lh * (i + .5), fs, s, i); ctx.restore(); });
     if (q.src) { ctx.font = `600 ${srcFs}px "Mukta", sans-serif`; ctx.fillStyle = S.src; ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 4 * s; ctx.fillText("— " + q.src, w / 2, y + py + lines.length * lh + srcFs * .75); }
     ctx.restore();
   }
+  const L0 = o => false;
 
   /* 🕉️ मुहूर्त पट्टिका — तिथि, पूजा-मुहूर्त, पारण (नाम-पट्टी के ठीक ऊपर) */
   function drawMuhurat(ctx, o, w, h, t) {
@@ -423,8 +458,7 @@
     let a = 1, dy = 0;
     if (t != null) { const k = Math.min(1, Math.max(0, (t - 1.1) / .8)); a = k; dy = (1 - (1 - Math.pow(1 - k, 3))) * 50 * s; }
     if (a <= 0) return;
-    const pw = w * .88, x = (w - pw) / 2, hh = 58 * s, rh = 62 * s, fh = 36 * s, pad = 10 * s;
-    const ph = hh + M.rows.length * rh + fh + pad;
+    const md = muhuratDims(o, w), pw = w * .88, x = (w - pw) / 2, hh = md.hh, rh = md.rh, fh = md.fh, pad = md.pad, ph = md.ph, mc = md.c;
     const bottom = bandTopFor(o, w, h) - 8 * s + dy, y = bottom - ph;
     ctx.save(); ctx.globalAlpha *= a;
     // पैनल
@@ -438,7 +472,7 @@
     ctx.fillStyle = hg; ctx.fillRect(x, y, pw, hh + 5 * s); ctx.restore();
     ctx.textBaseline = "middle"; ctx.textAlign = "center";
     const head = "🕉️ शुभ मुहूर्त • " + M.date;
-    const hf = fitFont(ctx, head, '"Mukta", sans-serif', 800, 31 * s, pw - 50 * s, 12);
+    const hf = fitFont(ctx, head, '"Mukta", sans-serif', 800, 31 * s * mc, pw - 50 * s, 12);
     ctx.font = `800 ${hf}px "Mukta", sans-serif`; ctx.fillStyle = "#FFFFFF"; ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 4 * s;
     ctx.fillText(head, w / 2, y + 5 * s + hh / 2); ctx.shadowColor = "transparent";
     // पंक्तियाँ
@@ -446,9 +480,9 @@
       const ry = y + 5 * s + hh + rh * i + rh / 2 + pad / 2;
       if (i) { ctx.save(); ctx.setLineDash([6 * s, 6 * s]); ctx.strokeStyle = "rgba(255,217,90,.35)"; ctx.lineWidth = 1.5 * s; ctx.beginPath(); ctx.moveTo(x + 26 * s, ry - rh / 2); ctx.lineTo(x + pw - 26 * s, ry - rh / 2); ctx.stroke(); ctx.restore(); }
       const lw = pw * .46 - 30 * s, vw = pw * .54 - 30 * s;
-      ctx.textAlign = "left"; const lf = fitFont(ctx, r[0], '"Mukta", sans-serif', 600, 29 * s, lw, 11);
+      ctx.textAlign = "left"; const lf = fitFont(ctx, r[0], '"Mukta", sans-serif', 600, 29 * s * mc, lw, 11);
       ctx.font = `600 ${lf}px "Mukta", sans-serif`; ctx.fillStyle = "#FFEFD0"; ctx.fillText(r[0], x + 26 * s, ry);
-      ctx.textAlign = "right"; const vf = fitFont(ctx, r[1], '"Mukta", sans-serif', 800, 31 * s, vw, 11);
+      ctx.textAlign = "right"; const vf = fitFont(ctx, r[1], '"Mukta", sans-serif', 800, 31 * s * mc, vw, 11);
       ctx.font = `800 ${vf}px "Mukta", sans-serif`; ctx.fillStyle = "#FFD95A"; ctx.fillText(r[1], x + pw - 26 * s, ry);
     });
     // नीचे स्थान
@@ -552,6 +586,7 @@
     let deity = !!(o.deity && bg);
     if (!bg && o.fallbackUrl) { bg = await loadImage(o.fallbackUrl); deity = false; }   // देवता-चित्र न खुले ➜ अपना टेम्पलेट
     ctx.fillStyle = "#5a1a06"; ctx.fillRect(0, 0, W, H);
+    o._dv = false;
     if (deity) drawDeityScene(ctx, bg, W, H, 0, o);
     else if (bg) { drawCover(ctx, bg, 0, 0, W, H); tint(ctx, W, H, o.prefs); }
     drawScrims(ctx, W, H, o.prefs);
