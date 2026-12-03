@@ -182,7 +182,7 @@ window.AVVrat = (function () {
     const v = D[id]; if (!v || !I) return [];
     const tz = L.tz, y = I.y, m = I.m, d = I.d, nd = new Date(y, m - 1, d + 1), I2 = A.dayInfo(nd.getFullYear(), nd.getMonth() + 1, nd.getDate(), L);
     const rise = I.rise, set = I.set, dayL = set - rise, nightL = I2.rise + 24 - set, dm = dayL / 15, nm = nightL / 15, j = h => A.jdOf(y, m, d, h - tz);
-    const T = jd => { const l = A.localOf(jd, tz), dd = Math.round((Date.UTC(l.y, l.m - 1, l.d) - Date.UTC(y, m - 1, d)) / 864e5); return A.fmtH(l.h) + (dd === 1 ? ' (+1)' : dd === -1 ? ' (−1)' : dd ? ', ' + l.d + '/' + l.m : ''); };
+    const T = jd => { const l = A.localOf(jd, tz), dd = Math.round((Date.UTC(l.y, l.m - 1, l.d) - Date.UTC(y, m - 1, d)) / 864e5); return A.fmtH(l.h) + (dd ? ' (' + l.d + ' ' + ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'][l.m - 1] + ')' : ''); };
     const R = (a, b) => T(j(a)) + ' – ' + T(j(b)), out = [];
     const kfn = A.karanaNo, isV = k => k >= 2 && k <= 57 && (k - 2) % 7 === 6;
     const bhadra = (a, b) => { const o = []; let t = a; let cur = isV(kfn(t)); let s = cur ? a : null; for (let k = 0; k < 12; k++) { const n = A.nextChange(t + 1e-6, kfn, 0.01); if (!n || n > b) break; const nv = isV(kfn(n + 1e-6)); if (cur && !nv) { o.push([s, n]); s = null; } if (!cur && nv) s = n; cur = nv; t = n; } if (cur) o.push([s, b]); return o; };
