@@ -66,14 +66,17 @@
   const shighraEq = (pl, sh, P) => { const k = n360(sh - pl), r = (P[1] + (P[0] - P[1]) * Math.abs(sin(k))) / 360; return Math.atan2(r * sin(k), 1 + r * cos(k)) * D; };
   function ssStar(nm, d, ms) { const m = smean(SREV[nm], d), P = SMP[nm], S = SSP[nm], apo = SAPO[nm]; let x = m + shighraEq(m, ms, S) / 2; x = x - mandaEq(x, apo, P) / 2; const mm = m - mandaEq(x, apo, P); return n360(mm + shighraEq(mm, ms, S)); }
   function ssSunMoon(jd) { const d = jd - KALI, ms = smean(SREV.Sun, d), mm = smean(SREV.Moon, d), ma = n360(90 + smean(SREV.MoonApo, d)); return { sun: n360(ms - mandaEq(ms, SAPO.Sun, SMP.Sun)), moon: n360(mm - mandaEq(mm, ma, SMP.Moon)), d, ms }; }
-  let MODE = 'rk'; try { MODE = JSON.parse(localStorage.getItem('av_mode') || '"rk"') === 'drik' ? 'drik' : 'rk'; } catch (e) { }
+  /* तीन पंचांग: 'rk' = ऋषिकेश (डिफ़ॉल्ट; दृक् गणना + काशी परंपरा), 'mv' = श्री महावीर (काशी; सूर्य-सिद्धान्त गणना — तिथि/नक्षत्र/योग व सूर्योदय छपे महावीर पंचांग से मिलते हैं), 'drik' = दृक् (आधुनिक, अमांत) */
+  const MODES = { rk: 'ऋषिकेश पंचांग', mv: 'श्री महावीर पंचांग', drik: 'दृक् पंचांग' }, okM = m => MODES[m] ? m : 'rk';
+  let MODE = 'rk'; try { MODE = okM(JSON.parse(localStorage.getItem('av_mode') || '"rk"')); } catch (e) { }
+  try { const um = (location.search.match(/[?&]avm=(rk|mv|drik)\b/) || location.hash.match(/[#&]avm=(rk|mv|drik)\b/) || [])[1]; if (um) { MODE = um; localStorage.setItem('av_mode', JSON.stringify(um)); } } catch (e) { }
   const sunMoonDrik = sunMoon, planetsDrik = planets;
   /* ग्रह-स्थिति दोनों पद्धतियों में दृक् (आधुनिक) + लाहिड़ी अयनांश से — छपा हुआ हृषीकेश (काशी विश्वनाथ) पंचांग भी दृक् गणना ही देता है।
      पुराना शुद्ध सूर्य सिद्धान्त चंद्र 3-4° तक खिसकता था (राशि/नक्षत्र/तिथि 5-7 घंटे गलत) — केवल ssSunMoon() संदर्भ हेतु रखा है।
      ‘ऋषिकेश’ चुनने पर काशी की परंपरा लागू: पूर्णिमांत मास, मुहूर्त में विवाह के दश दोष/पञ्चेष्ट आदि नियम। */
-  sunMoon = function (jd) { return sunMoonDrik(jd); };
-  planets = function (jd) { return planetsDrik(jd); };
-  const mode = () => MODE, setMode = m => { MODE = m === 'drik' ? 'drik' : 'rk'; try { localStorage.setItem('av_mode', JSON.stringify(MODE)); } catch (e) { } };
+  sunMoon = function (jd) { const r = sunMoonDrik(jd); if (MODE !== 'mv') return r; const s = ssSunMoon(jd); return Object.assign({}, r, { sun: s.sun, moon: s.moon }); };
+  planets = function (jd) { const p = planetsDrik(jd); if (MODE !== 'mv') return p; const s = ssSunMoon(jd); return Object.assign({}, p, { Sun: s.sun, Moon: s.moon }); };
+  const mode = () => MODE, kashi = () => MODE !== 'drik', modeName = m => MODES[m || MODE], setMode = m => { MODE = okM(m); try { localStorage.setItem('av_mode', JSON.stringify(MODE)); } catch (e) { } };
   function retro(p, jd) { if (p === 'Rahu' || p === 'Ketu') return true; if (p === 'Sun' || p === 'Moon') return false; const a = planets(jd - 0.5)[p], b = planets(jd + 0.5)[p]; return ((b - a + 540) % 360) - 180 < 0; }
   function ascendant(jd, lat, lonE) {
     const T = (jd - 2451545) / 36525, gmst = n360(280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T), lst = n360(gmst + lonE), eps = 23.439291 - 0.0130042 * T;
@@ -98,8 +101,9 @@
         const om = 125.04 - 1934.136 * T, lam = L0 + C - 0.00569 - 0.00478 * sin(om), eps = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60 + 0.00256 * cos(om);
         const dec = Math.asin(sin(eps) * sin(lam)) * D, yv = Math.tan(eps / 2 * R) ** 2;
         const eqt = 4 * D * (yv * sin(2 * L0) - 2 * e * sin(M) + 4 * e * yv * sin(M) * cos(2 * L0) - 0.5 * yv * yv * sin(4 * L0) - 1.25 * e * e * sin(2 * M));
-        const cosH = (cos(90.833) - sin(lat) * sin(dec)) / (cos(lat) * cos(dec)); if (cosH > 1 || cosH < -1) return null;
-        const H = Math.acos(cosH) * D, noon = 720 - 4 * lon - eqt + tz * 60;
+        const mv = MODE === 'mv';   // महावीर: पारंपरिक — मध्यम मध्याह्न (समय-समीकरण नहीं) व सूर्य-केंद्र क्षितिज पर (अपवर्तन नहीं)
+        const cosH = (cos(mv ? 90 : 90.833) - sin(lat) * sin(dec)) / (cos(lat) * cos(dec)); if (cosH > 1 || cosH < -1) return null;
+        const H = Math.acos(cosH) * D, noon = 720 - 4 * lon - (mv ? 0 : eqt) + tz * 60;
         h = (rise ? noon - 4 * H : noon + 4 * H) / 60;
       }
       return h;
@@ -148,7 +152,7 @@
   }
   /* एक ही नियम हर टूल में: ऋषिकेश (काशी) पद्धति = पूर्णिमांत मास (कृष्ण पक्ष अगले मास का), दृक् = अमांत */
   function maasOf(am, tithi, adhik) {
-    const pm = tithi > 15 ? (am + 1) % 12 : am, rk = MODE === 'rk', adh = adhik ? 'अधिक ' : '';
+    const pm = tithi > 15 ? (am + 1) % 12 : am, rk = MODE !== 'drik', adh = adhik ? 'अधिक ' : '';
     const pmName = (pm === am ? adh : '') + N.MAAS[pm], amName = adh + N.MAAS[am];
     return { i: rk ? pm : am, name: rk ? pmName : amName, am, pm, pmName, amName, rk, sys: rk ? 'पूर्णिमांत' : 'अमांत', paksha: tithi > 15 ? 'कृष्ण' : 'शुक्ल' };
   }
@@ -173,9 +177,9 @@
     const b = document.createElement('div'); b.id = 'avModeBar';
     b.style.cssText = 'display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px auto 0;max-width:760px;padding:0 14px;font:600 13px "Noto Sans Devanagari",sans-serif';
     const btn = (m, t) => `<button type="button" data-m="${m}" style="border:1.5px solid ${MODE === m ? '#6b1418' : '#e6cf9f'};background:${MODE === m ? '#6b1418' : '#fff'};color:${MODE === m ? '#fff' : '#6b1418'};border-radius:999px;padding:6px 12px;font:inherit;cursor:pointer">${t}</button>`;
-    b.innerHTML = '<span style="color:#86664f">गणना:</span>' + btn('rk', '📖 ऋषिकेश पंचांग (काशी)') + btn('drik', '🔭 दृक् (आधुनिक)');
-    b.onclick = e => { const x = e.target.closest('button'); if (!x || x.dataset.m === MODE) return; setMode(x.dataset.m); location.reload(); };
+    b.innerHTML = '<span style="color:#86664f">पंचांग:</span>' + btn('rk', '📖 ऋषिकेश') + btn('mv', '🚩 महावीर') + btn('drik', '🔭 दृक्');
+    b.onclick = e => { const x = e.target.closest('button'); if (!x || x.dataset.m === MODE) return; setMode(x.dataset.m); const u = location.href.replace(/([?&#])avm=(rk|mv|drik)&?/, '$1').replace(/[?&#]$/, ''); if (u !== location.href) location.replace(u); else location.reload(); };
     const h = document.querySelector('.av-head, header'); if (h && h.parentNode) h.parentNode.insertBefore(b, h.nextSibling); else document.body.insertBefore(b, document.body.firstChild);
   });
-  window.AVAstro = { maasOf, rituOf, vsOf, mode, setMode, sunMoonDrik, planetsDrik, ssSunMoon, n360, jdOf, jdFromDate, dateFromJd, planets, sunMoon, retro, ascendant, altitude, sunTimes, tithiAng, tithiNo, nakNo, yogaNo, karanaNo, nextChange, fmtH, fmtJd, fmtDate, localOf, N, tithiName, lunarMonth, findNewMoon, dayInfo, ayanamsa, PL };
+  window.AVAstro = { MODES, kashi, modeName, maasOf, rituOf, vsOf, mode, setMode, sunMoonDrik, planetsDrik, ssSunMoon, n360, jdOf, jdFromDate, dateFromJd, planets, sunMoon, retro, ascendant, altitude, sunTimes, tithiAng, tithiNo, nakNo, yogaNo, karanaNo, nextChange, fmtH, fmtJd, fmtDate, localOf, N, tithiName, lunarMonth, findNewMoon, dayInfo, ayanamsa, PL };
 })();
