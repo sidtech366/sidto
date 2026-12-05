@@ -146,6 +146,15 @@
     const s1 = Math.floor(sunMoon(nmPrev).sun / 30), s2 = Math.floor(sunMoon(nmNext).sun / 30);
     return { maas: (s1 + 1) % 12, adhik: s1 === s2, start: nmPrev, end: nmNext };
   }
+  /* एक ही नियम हर टूल में: ऋषिकेश (काशी) पद्धति = पूर्णिमांत मास (कृष्ण पक्ष अगले मास का), दृक् = अमांत */
+  function maasOf(am, tithi, adhik) {
+    const pm = tithi > 15 ? (am + 1) % 12 : am, rk = MODE === 'rk', adh = adhik ? 'अधिक ' : '';
+    const pmName = (pm === am ? adh : '') + N.MAAS[pm], amName = adh + N.MAAS[am];
+    return { i: rk ? pm : am, name: rk ? pmName : amName, am, pm, pmName, amName, rk, sys: rk ? 'पूर्णिमांत' : 'अमांत', paksha: tithi > 15 ? 'कृष्ण' : 'शुक्ल' };
+  }
+  const RITU6 = ['वसंत', 'ग्रीष्म', 'ग्रीष्म', 'वर्षा', 'वर्षा', 'शरद', 'शरद', 'हेमंत', 'हेमंत', 'शिशिर', 'शिशिर', 'वसंत'];
+  const rituOf = sunLon => RITU6[Math.floor(n360(sunLon) / 30)];   // सौर ऋतु (सूर्य राशि से) — पंचांग व संकल्प दोनों में यही
+  const vsOf = (y, m, am) => (m <= 4 && am >= 9) ? y + 56 : y + 57;   // विक्रम संवत (चैत्र शुक्ल से नया)
   function findNewMoon(a, b) { // a..b में अमावस्या (tithi कोण 360→0)
     let prev = tithiAng(a), t = a;
     for (let x = a + 0.25; x <= b + 0.26; x += 0.25) { const c = tithiAng(x); if (c < prev - 180) { let lo = t, hi = x; for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (tithiAng(mid) > 180) lo = mid; else hi = mid; } return hi; } prev = c; t = x; }
@@ -168,5 +177,5 @@
     b.onclick = e => { const x = e.target.closest('button'); if (!x || x.dataset.m === MODE) return; setMode(x.dataset.m); location.reload(); };
     const h = document.querySelector('.av-head, header'); if (h && h.parentNode) h.parentNode.insertBefore(b, h.nextSibling); else document.body.insertBefore(b, document.body.firstChild);
   });
-  window.AVAstro = { mode, setMode, sunMoonDrik, planetsDrik, ssSunMoon, n360, jdOf, jdFromDate, dateFromJd, planets, sunMoon, retro, ascendant, altitude, sunTimes, tithiAng, tithiNo, nakNo, yogaNo, karanaNo, nextChange, fmtH, fmtJd, fmtDate, localOf, N, tithiName, lunarMonth, findNewMoon, dayInfo, ayanamsa, PL };
+  window.AVAstro = { maasOf, rituOf, vsOf, mode, setMode, sunMoonDrik, planetsDrik, ssSunMoon, n360, jdOf, jdFromDate, dateFromJd, planets, sunMoon, retro, ascendant, altitude, sunTimes, tithiAng, tithiNo, nakNo, yogaNo, karanaNo, nextChange, fmtH, fmtJd, fmtDate, localOf, N, tithiName, lunarMonth, findNewMoon, dayInfo, ayanamsa, PL };
 })();
