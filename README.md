@@ -241,3 +241,7 @@ Admin edits are saved **only in that browser** as a draft. The app on the same p
 | WhatsApp won't take the video | It was saved as WebM. Update Chrome (newer versions record MP4) or open the file in a video app and share from there. |
 | Photo won't save | Storage full — choose a smaller photo or remove uploaded admin images. |
 | Fonts look plain | Fonts are bundled in assets/fonts — check that folder was uploaded. |
+
+## 🤖 Gemini AI बैनर (रोज़ अपने-आप)
+`.github/workflows/banner-ai.yml` रोज़ 01:15 IST पर `scripts/banner_ai.js` चलाता है: आज से 3 दिन के पंचांग-त्योहार/व्रत + रोज़ के देवता के लिए Gemini से बिना-अक्षर वाली सुंदर पृष्ठभूमि बनती है (`assets/ai/`, सूची `data/ai_banners.json`). ऐप उसे अपने-आप लगाता है; न बने तो पुराने टेम्पलेट। नाम/शुभकामना ऐप खुद ऊपर लिखता है।
+सेटअप: Repo → Settings → Secrets → Actions → `GEMINI_API_KEY`; फिर Actions → "दैनिक AI बैनर" → Run workflow।

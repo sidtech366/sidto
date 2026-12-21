@@ -40,6 +40,19 @@
   /* असली पंचांग (ऋषिकेश) से आज/पिछले/आने वाले व्रत-त्योहार — js/autocal.js */
   function autoCal() { try { if (window.SidtoAutoCal) window.SidtoAutoCal.augment(dataset); } catch (e) { console.warn("autocal", e); } }
   let usingDraft = false;
+  /* 🤖 Gemini के बनाए सुपर-लुक बैनर (data/ai_banners.json, GitHub Action रोज़ बनाता है) — मिलने पर वही पृष्ठभूमि; न मिले तो पुराने टेम्पलेट */
+  async function applyAI(ds) {
+    try {
+      const r = await fetch("data/ai_banners.json?v=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
+      const ix = await r.json(), t = D.today(), wd = D.weekday(t);
+      (ds.festivals || []).forEach(f => {
+        if (f.imageUrl) return;
+        let u = f.auto && f.date && f.name ? (ix.events || {})[f.date + "|" + f.name.hi] : "";
+        if (!u && ix.daily && ix.daily[t] && (f.id === "good-morning" || (f.recurrence === "weekly" && f.weekday === wd))) u = ix.daily[t];
+        if (u) { f.imageUrl = u; f.imageStatus = "generated"; }
+      });
+    } catch (e) { /* बैनर न मिले तो टेम्पलेट */ }
+  }
 
   const Data = {
     CATEGORIES, TAG_LABELS,
@@ -49,12 +62,12 @@
     async load(opts) {
       opts = opts || {};
       const draft = opts.ignoreDraft ? null : window.SidtoStore.getDraft();
-      if (draft && draft.festivals) { dataset = draft; usingDraft = true; autoCal(); return dataset; }
+      if (draft && draft.festivals) { dataset = draft; usingDraft = true; autoCal(); await applyAI(dataset); return dataset; }
       const res = await fetch(CFG.festivalDataUrl + "?v=" + Date.now(), { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const json = await res.json();
       if (!json || !Array.isArray(json.festivals)) throw new Error("Bad data shape");
-      dataset = json; usingDraft = false; autoCal();
+      dataset = json; usingDraft = false; autoCal(); await applyAI(dataset);
       return dataset;
     },
     async loadPublished() {
