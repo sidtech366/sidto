@@ -10,7 +10,7 @@ global.localStorage = { getItem() { return null; }, setItem() {} };
 global.location = { search: '', hash: '' };
 const root = path.join(__dirname, '..');
 ['astro', 'calendar'].forEach(f => (0, eval)(fs.readFileSync(path.join(root, 'js/lib', f + '.js'), 'utf8')));
-const MODE = process.env.BANNER_MODE || 'svg';   // svg = मुफ़्त टेक्स्ट-मॉडल से SVG कला; image = Gemini इमेज-मॉडल (billing चाहिए)
+const MODE = process.env.BANNER_MODE || 'auto';   // auto = पहले असली इमेज, कोटा न हो तो SVG; svg = मुफ़्त टेक्स्ट-मॉडल से SVG कला; image = Gemini इमेज-मॉडल (billing चाहिए)
 const KEY = process.env.GEMINI_API_KEY, FORCE = process.argv.includes('--force');
 const DAYS = +((process.argv.find(a => a.startsWith('--days=')) || '--days=3').split('=')[1]);
 const API = 'https://generativelanguage.googleapis.com/v1beta';
@@ -115,11 +115,13 @@ function save(file, buf) { fs.mkdirSync(path.join(root, 'assets/ai'), { recursiv
   }
   const td = ist(0), wd = new Date(td + 'T00:00:00Z').getUTCDay();
   jobs.push({ kind: 'daily', key: td, name: WNAME[wd] + ' — सुप्रभात', scene: WEEK[wd] + ', fresh morning light, flowers, auspicious start of the day', file: `assets/ai/${td}-daily` });
-  let ok = 0, fail = 0;
+  let ok = 0, fail = 0, imgOK = MODE !== 'svg';
   for (const j of jobs) {
     if (!FORCE && idx[j.kind][j.key] && fs.existsSync(path.join(root, idx[j.kind][j.key]))) continue;
     try {
-      const g = MODE === 'image' ? await gen(prompt(j.name, j.scene)) : await genSvg(j.name, j.scene); const f = j.file + '.' + g.ext; save(f, g.buf);
+      let g;
+      if (imgOK) { try { g = await gen(prompt(j.name, j.scene)); } catch (e) { if (MODE === 'image') throw e; imgOK = false; console.log('⚠ इमेज-मॉडल नहीं चला (कोटा/billing?) — बाकी SVG से'); } }
+      if (!g) g = await genSvg(j.name, j.scene); const f = j.file + '.' + g.ext; save(f, g.buf);
       idx[j.kind][j.key] = f; ok++; console.log('✓', j.key, g.model, (g.buf.length / 1024 | 0) + 'KB');
     } catch (e) { fail++; console.log('✗', j.key, e.message); }
   }
