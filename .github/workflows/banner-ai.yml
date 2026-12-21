@@ -1,7 +1,5 @@
 name: दैनिक AI बैनर
 on:
-  schedule:
-    - cron: '45 19 * * *'   # 01:15 IST
   workflow_dispatch:
     inputs:
       force:

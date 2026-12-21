@@ -62,12 +62,12 @@
     async load(opts) {
       opts = opts || {};
       const draft = opts.ignoreDraft ? null : window.SidtoStore.getDraft();
-      if (draft && draft.festivals) { dataset = draft; usingDraft = true; autoCal(); await applyAI(dataset); return dataset; }
+      if (draft && draft.festivals) { dataset = draft; usingDraft = true; autoCal(); /* await applyAI(dataset); — AI बैनर अभी बंद (स्टैटिक टेम्पलेट); बाद में चालू करने के लिए यह लाइन खोलें */ return dataset; }
       const res = await fetch(CFG.festivalDataUrl + "?v=" + Date.now(), { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const json = await res.json();
       if (!json || !Array.isArray(json.festivals)) throw new Error("Bad data shape");
-      dataset = json; usingDraft = false; autoCal(); await applyAI(dataset);
+      dataset = json; usingDraft = false; autoCal(); /* await applyAI(dataset); — AI बैनर अभी बंद (स्टैटिक टेम्पलेट); बाद में चालू करने के लिए यह लाइन खोलें */
       return dataset;
     },
     async loadPublished() {
