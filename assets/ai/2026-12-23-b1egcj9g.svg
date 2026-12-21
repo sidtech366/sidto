@@ -1,0 +1,452 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <!-- Background Sky Gradient -->
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#040612"/>
+      <stop offset="18%" stop-color="#0a0d24"/>
+      <stop offset="40%" stop-color="#18113c"/>
+      <stop offset="60%" stop-color="#2a1245"/>
+      <stop offset="75%" stop-color="#3d1548"/>
+      <stop offset="100%" stop-color="#12061c"/>
+    </linearGradient>
+
+    <!-- Moon Outer Glow Radiance -->
+    <radialGradient id="moonMegaGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="12%" stop-color="#fff8d6" stop-opacity="0.9"/>
+      <stop offset="28%" stop-color="#ffe082" stop-opacity="0.55"/>
+      <stop offset="48%" stop-color="#ffb74d" stop-opacity="0.28"/>
+      <stop offset="70%" stop-color="#9c27b0" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0a0d24" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Moon Body Gradient -->
+    <radialGradient id="moonBody" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#fffbe6"/>
+      <stop offset="88%" stop-color="#f7e5a9"/>
+      <stop offset="100%" stop-color="#ebd07d"/>
+    </radialGradient>
+
+    <!-- Subtle Moon Texture / Craters -->
+    <radialGradient id="moonSpot" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d4b465" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#d4b465" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Water Surface Gradient -->
+    <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a1033"/>
+      <stop offset="25%" stop-color="#120c24"/>
+      <stop offset="55%" stop-color="#0a0718"/>
+      <stop offset="80%" stop-color="#05030d"/>
+      <stop offset="100%" stop-color="#020105"/>
+    </linearGradient>
+
+    <!-- Shimmer / Water Reflection Gradient -->
+    <linearGradient id="reflectionGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffe082" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#ffe082" stop-opacity="0.15"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.7"/>
+      <stop offset="80%" stop-color="#ffe082" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#ffe082" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Diya Glow Radial -->
+    <radialGradient id="diyaGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="20%" stop-color="#ffca28" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#ff6f00" stop-opacity="0.5"/>
+      <stop offset="80%" stop-color="#d50000" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Diya Body Gradient -->
+    <linearGradient id="diyaBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffb74d"/>
+      <stop offset="40%" stop-color="#e65100"/>
+      <stop offset="85%" stop-color="#bf360c"/>
+      <stop offset="100%" stop-color="#4e1507"/>
+    </linearGradient>
+
+    <!-- Diya Flame Gradient -->
+    <linearGradient id="flameGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#ff3d00"/>
+      <stop offset="30%" stop-color="#ff9100"/>
+      <stop offset="70%" stop-color="#ffea00"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+
+    <!-- Lotus Petal Gradient (Outer) -->
+    <linearGradient id="lotusPetalOuter" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#4a001f"/>
+      <stop offset="40%" stop-color="#880e4f"/>
+      <stop offset="80%" stop-color="#e91e63"/>
+      <stop offset="100%" stop-color="#f8bbd0"/>
+    </linearGradient>
+
+    <!-- Lotus Petal Gradient (Inner Glow) -->
+    <linearGradient id="lotusPetalInner" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#880e4f"/>
+      <stop offset="50%" stop-color="#f48fb1"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+
+    <!-- Top & Bottom Dark Overlay Gradients for UI Text Readability -->
+    <linearGradient id="topOverlay" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#040612" stop-opacity="0.85"/>
+      <stop offset="60%" stop-color="#040612" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#040612" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="bottomOverlay" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#020105" stop-opacity="0.92"/>
+      <stop offset="70%" stop-color="#020105" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#020105" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Gold Accent Gradient -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe082"/>
+      <stop offset="50%" stop-color="#ffb300"/>
+      <stop offset="100%" stop-color="#ff8f00"/>
+    </linearGradient>
+
+    <!-- Reusable Sparkle Star -->
+    <g id="sparkle">
+      <path d="M 0,-12 Q 0,0 12,0 Q 0,0 0,12 Q 0,0 -12,0 Q 0,0 0,-12 Z" fill="#ffffff" opacity="0.9"/>
+      <circle cx="0" cy="0" r="3" fill="#ffe082"/>
+    </g>
+
+    <!-- Reusable Floating Diya Group -->
+    <g id="floatingDiya">
+      <!-- Water Ripple under Diya -->
+      <ellipse cx="0" cy="18" rx="75" ry="14" fill="none" stroke="#ffb74d" stroke-width="1" opacity="0.3"/>
+      <ellipse cx="0" cy="18" rx="110" ry="20" fill="none" stroke="#ff9100" stroke-width="0.6" opacity="0.15"/>
+      <!-- Water Reflection Light -->
+      <ellipse cx="0" cy="28" rx="45" ry="10" fill="url(#diyaGlow)" opacity="0.6"/>
+      <!-- Leaves / Base Leaf Pad -->
+      <path d="M -55,12 C -35,22 35,22 55,12 C 65,5 45,-2 0,-2 C -45,-2 -65,5 -55,12 Z" fill="#1b5e20" opacity="0.8"/>
+      <path d="M -45,10 C -25,18 25,18 45,10 C 50,5 35,0 0,0 C -35,0 -50,5 -45,10 Z" fill="#388e3c" opacity="0.9"/>
+      <!-- Brass/Clay Diya Body -->
+      <path d="M -40,4 C -42,16 -20,26 0,26 C 20,26 42,16 40,4 C 44,-2 25,-4 0,-4 C -25,-4 -44,-2 -40,4 Z" fill="url(#diyaBody)"/>
+      <ellipse cx="0" cy="2" rx="36" ry="6" fill="#3e1707"/>
+      <ellipse cx="0" cy="3" rx="32" ry="4" fill="#ff6f00" opacity="0.7"/>
+      <!-- Oil Surface Glow -->
+      <ellipse cx="0" cy="3" rx="20" ry="2.5" fill="#ffca28"/>
+      <!-- Flame Outer Aura -->
+      <circle cx="0" cy="-18" r="35" fill="url(#diyaGlow)"/>
+      <!-- Flame Body -->
+      <path d="M 0,2 C -10,-8 -14,-22 0,-42 C 14,-22 10,-8 0,2 Z" fill="url(#flameGrad)"/>
+      <!-- Inner Flame Core -->
+      <path d="M 0,0 C -5,-6 -6,-15 0,-28 C 6,-15 5,-6 0,0 Z" fill="#ffffff" opacity="0.9"/>
+    </g>
+
+    <!-- Reusable Floating Lotus -->
+    <g id="lotus">
+      <!-- Reflection -->
+      <ellipse cx="0" cy="12" rx="50" ry="10" fill="#e91e63" opacity="0.2"/>
+      <!-- Outer Petals -->
+      <path d="M 0,10 C -25,15 -55,5 -60,-10 C -40,-10 -20,-2 0,10 Z" fill="url(#lotusPetalOuter)"/>
+      <path d="M 0,10 C 25,15 55,5 60,-10 C 40,-10 20,-2 0,10 Z" fill="url(#lotusPetalOuter)"/>
+      <path d="M 0,12 C -35,25 -65,15 -70,-2 C -50,-2 -25,2 0,12 Z" fill="url(#lotusPetalOuter)"/>
+      <path d="M 0,12 C 35,25 65,15 70,-2 C 50,-2 25,2 0,12 Z" fill="url(#lotusPetalOuter)"/>
+      <!-- Mid Petals -->
+      <path d="M 0,8 C -20,-5 -45,-15 -40,-35 C -25,-25 -10,-10 0,8 Z" fill="url(#lotusPetalInner)"/>
+      <path d="M 0,8 C 20,-5 45,-15 40,-35 C 25,-25 10,-10 0,8 Z" fill="url(#lotusPetalInner)"/>
+      <path d="M 0,8 C -12,-15 -30,-30 -20,-48 C -8,-32 0,-18 0,8 Z" fill="url(#lotusPetalInner)"/>
+      <path d="M 0,8 C 12,-15 30,-30 20,-48 C 8,-32 0,-18 0,8 Z" fill="url(#lotusPetalInner)"/>
+      <!-- Center Petals -->
+      <path d="M 0,5 C -8,-15 -15,-40 0,-55 C 15,-40 8,-15 0,5 Z" fill="#ffffff"/>
+      <!-- Center Crown/Pericarp -->
+      <circle cx="0" cy="-6" r="7" fill="#ffca28"/>
+      <circle cx="0" cy="-6" r="4" fill="#ff8f00"/>
+    </g>
+
+    <!-- Hanging Brass Bell -->
+    <g id="hangingBell">
+      <line x1="0" y1="0" x2="0" y2="90" stroke="#ffb300" stroke-width="2"/>
+      <circle cx="0" cy="90" r="5" fill="#ff8f00"/>
+      <!-- Bell Body -->
+      <path d="M -15,115 C -15,100 -10,95 0,95 C 10,95 15,100 15,115 C 20,120 22,125 25,128 C 15,132 -15,132 -25,128 C -22,125 -20,120 -15,115 Z" fill="url(#goldGrad)"/>
+      <!-- Clapper -->
+      <circle cx="0" cy="132" r="4" fill="#ffe082"/>
+    </g>
+  </defs>
+
+  <!-- ==================== BACKGROUND LAYER ==================== -->
+  <rect width="1080" height="1920" fill="url(#skyGrad)"/>
+
+  <!-- ==================== STARS AND BOKEH ==================== -->
+  <g opacity="0.6">
+    <circle cx="150" cy="120" r="1.5" fill="#fff"/>
+    <circle cx="280" cy="250" r="2" fill="#fffbe6" opacity="0.8"/>
+    <circle cx="420" cy="100" r="1" fill="#fff"/>
+    <circle cx="750" cy="180" r="2.5" fill="#fff" opacity="0.9"/>
+    <circle cx="920" cy="130" r="1.5" fill="#fff"/>
+    <circle cx="850" cy="290" r="1" fill="#fff"/>
+    <circle cx="90" cy="380" r="2" fill="#fffbe6"/>
+    <circle cx="980" cy="420" r="1.5" fill="#fff"/>
+    <circle cx="300" cy="450" r="1" fill="#fff"/>
+    <circle cx="680" cy="380" r="1.5" fill="#fff"/>
+    <!-- Distant Bokeh Orbs -->
+    <circle cx="180" cy="300" r="12" fill="#ffe082" opacity="0.08"/>
+    <circle cx="820" cy="220" r="18" fill="#e91e63" opacity="0.06"/>
+    <circle cx="940" cy="350" r="10" fill="#9c27b0" opacity="0.1"/>
+    <circle cx="120" cy="500" r="15" fill="#ffe082" opacity="0.05"/>
+  </g>
+
+  <!-- Sparkles in Sky -->
+  <use href="#sparkle" x="200" y="220" transform="scale(0.6)" />
+  <use href="#sparkle" x="880" y="200" transform="scale(0.8)" />
+  <use href="#sparkle" x="760" y="340" transform="scale(0.5)" />
+  <use href="#sparkle" x="140" y="420" transform="scale(0.5)" />
+
+  <!-- ==================== GRAND MOON (POORNIMA) ==================== -->
+  <g id="fullMoonGroup">
+    <!-- Huge Outer Aura Layers -->
+    <circle cx="540" cy="520" r="420" fill="url(#moonMegaGlow)"/>
+    <circle cx="540" cy="520" r="280" fill="url(#moonMegaGlow)" opacity="0.8"/>
+    <circle cx="540" cy="520" r="190" fill="#ffe8a3" opacity="0.25"/>
+
+    <!-- Moon Main Body -->
+    <circle cx="540" cy="520" r="145" fill="url(#moonBody)"/>
+
+    <!-- Moon Surface Markings (Subtle Craters / Mare) -->
+    <circle cx="500" cy="480" r="45" fill="url(#moonSpot)"/>
+    <circle cx="580" cy="510" r="35" fill="url(#moonSpot)"/>
+    <circle cx="530" cy="570" r="40" fill="url(#moonSpot)"/>
+    <circle cx="460" cy="530" r="25" fill="url(#moonSpot)"/>
+    <circle cx="590" cy="450" r="28" fill="url(#moonSpot)"/>
+
+    <!-- Crisp Moon Inner Glow Ring -->
+    <circle cx="540" cy="520" r="145" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.6"/>
+  </g>
+
+  <!-- Mystical Cloud Silhouettes Floating Across Moon -->
+  <g opacity="0.25">
+    <path d="M 200,560 Q 280,500 380,530 T 540,510 T 700,540 T 880,500 Q 940,550 820,580 C 700,600 500,570 360,590 Z" fill="#2a1245"/>
+    <path d="M 120,460 Q 250,420 350,450 T 580,430 T 780,470 Q 850,440 750,410 C 600,390 400,420 220,410 Z" fill="#18113c" opacity="0.7"/>
+  </g>
+
+  <!-- ==================== BACKGROUND MOUNTAINS ==================== -->
+  <g>
+    <!-- Far Mountains -->
+    <path d="M -50,920 L 80,820 L 220,870 L 380,780 L 520,840 L 680,760 L 840,850 L 980,790 L 1130,920 Z" fill="#0d0922" opacity="0.9"/>
+    <!-- Mid Mountains / Hills -->
+    <path d="M -50,960 L 120,870 L 280,910 L 450,830 L 610,900 L 790,820 L 950,890 L 1130,960 Z" fill="#070414"/>
+  </g>
+
+  <!-- ==================== TEMPLE SILHOUETTES & GHATS ==================== -->
+  <!-- Left Side Secondary Temple -->
+  <g fill="#05030e">
+    <path d="M 120,950 L 120,860 L 135,860 L 135,830 L 145,830 L 145,800 L 150,800 L 150,750 L 155,750 L 155,730 L 160,730 L 160,710 L 165,680 L 170,710 L 170,730 L 175,730 L 175,750 L 180,750 L 180,800 L 185,800 L 185,830 L 195,830 L 195,860 L 210,860 L 210,950 Z"/>
+    <!-- Kalash & Trishul Tip -->
+    <line x1="165" y1="680" x2="165" y2="660" stroke="#05030e" stroke-width="2"/>
+    <path d="M 160,665 Q 165,660 170,665 M 165,660 L 165,652" stroke="#05030e" stroke-width="1.5" fill="none"/>
+  </g>
+
+  <!-- Grand Central Temple Silhouette (On Riverbank) -->
+  <g fill="#04020a">
+    <!-- Main Structure Base -->
+    <rect x="420" y="870" width="240" height="80"/>
+    <rect x="440" y="830" width="200" height="40"/>
+    <rect x="460" y="800" width="160" height="30"/>
+
+    <!-- Central Main Shikhara (Spire) -->
+    <path d="M 480,800 C 490,750 505,710 525,640 C 532,610 537,580 540,560 C 543,580 548,610 555,640 C 575,710 590,750 600,800 Z"/>
+    <!-- Amalaka & Kalash on Main Spire -->
+    <ellipse cx="540" cy="556" rx="12" ry="5"/>
+    <path d="M 534,551 C 534,543 546,543 546,551 Z"/>
+    <line x1="540" y1="543" x2="540" y2="520" stroke="#04020a" stroke-width="2.5"/>
+    <!-- Sacred Flag (Dhwaja) -->
+    <path d="M 540,522 L 565,530 L 540,538 Z"/>
+
+    <!-- Left Side Shikhara -->
+    <path d="M 435,830 C 445,790 455,760 470,710 C 475,700 480,700 485,710 C 500,760 510,790 520,830 Z"/>
+    <ellipse cx="477" cy="708" rx="8" ry="3"/>
+    <line x1="477" y1="705" x2="477" y2="685" stroke="#04020a" stroke-width="2"/>
+
+    <!-- Right Side Shikhara -->
+    <path d="M 560,830 C 570,790 580,760 595,710 C 600,700 605,700 610,710 C 625,760 635,790 645,830 Z"/>
+    <ellipse cx="602" cy="708" rx="8" ry="3"/>
+    <line x1="602" y1="705" x2="602" y2="685" stroke="#04020a" stroke-width="2"/>
+
+    <!-- Temple Arches & Pillared Ghat Base Silhouettes -->
+    <path d="M 380,950 L 700,950 L 720,980 L 360,980 Z"/>
+    <!-- Ghat Steps leading down into water -->
+    <rect x="340" y="980" width="400" height="8"/>
+    <rect x="320" y="988" width="440" height="10"/>
+    <rect x="300" y="998" width="480" height="12"/>
+    <rect x="280" y="1010" width="520" height="15"/>
+  </g>
+
+  <!-- Right Side Chhatri / Shrine Silhouette -->
+  <g fill="#05030e">
+    <path d="M 850,950 L 850,890 L 840,890 L 840,880 L 910,820 L 980,880 L 980,890 L 970,890 L 970,950 Z"/>
+    <line x1="910" y1="820" x2="910" y2="795" stroke="#05030e" stroke-width="2"/>
+    <path d="M 910,795 L 925,802 L 910,810 Z"/>
+  </g>
+
+  <!-- Deep Sacred Trees Silhouettes on Riverbank -->
+  <path d="M 80,950 Q 60,910 30,900 Q 10,860 50,830 Q 80,800 120,830 Q 160,810 180,850 Q 210,880 180,920 Q 160,950 80,950 Z" fill="#04020a"/>
+  <path d="M 980,950 Q 960,900 930,890 Q 920,850 950,820 Q 980,800 1010,830 Q 1050,820 1060,860 Q 1080,900 1040,930 Q 1010,950 980,950 Z" fill="#04020a"/>
+
+  <!-- Subtle Warm Golden Lights Inside Temple Windows/Ghats -->
+  <g fill="#ffca28" opacity="0.85">
+    <circle cx="540" cy="845" r="4"/>
+    <rect x="495" y="885" width="6" height="12" rx="3"/>
+    <rect x="537" y="885" width="6" height="12" rx="3"/>
+    <rect x="579" y="885" width="6" height="12" rx="3"/>
+    <circle cx="477" cy="845" r="3"/>
+    <circle cx="602" cy="845" r="3"/>
+    <!-- Tiny Ghat Lamps -->
+    <circle cx="340" cy="975" r="2"/>
+    <circle cx="390" cy="975" r="2.5"/>
+    <circle cx="450" cy="975" r="2"/>
+    <circle cx="630" cy="975" r="2.5"/>
+    <circle cx="690" cy="975" r="2"/>
+    <circle cx="740" cy="975" r="2"/>
+  </g>
+
+  <!-- ==================== SACRED RIVER GANGES LAYER ==================== -->
+  <!-- Water Base -->
+  <rect x="0" y="1015" width="1080" height="905" fill="url(#waterGrad)"/>
+
+  <!-- Mist / Fog Layer Over Water Horizon -->
+  <path d="M 0,1015 Q 270,990 540,1010 T 1080,1000 L 1080,1060 Q 810,1080 540,1040 T 0,1060 Z" fill="#ffe082" opacity="0.08"/>
+  <path d="M 0,1030 Q 360,1060 720,1020 T 1080,1040 L 1080,1090 Q 720,1060 360,1090 T 0,1070 Z" fill="#9c27b0" opacity="0.06"/>
+
+  <!-- ==================== MOON REFLECTION ON WATER ==================== -->
+  <g opacity="0.85">
+    <!-- Main Vertical Column Glow -->
+    <ellipse cx="540" cy="1060" rx="120" ry="8" fill="url(#reflectionGrad)"/>
+    <ellipse cx="540" cy="1100" rx="160" ry="12" fill="url(#reflectionGrad)"/>
+    <ellipse cx="540" cy="1150" rx="130" ry="10" fill="url(#reflectionGrad)"/>
+    <ellipse cx="540" cy="1210" rx="190" ry="15" fill="url(#reflectionGrad)"/>
+    <ellipse cx="540" cy="1280" rx="150" ry="12" fill="url(#reflectionGrad)"/>
+    <ellipse cx="540" cy="1360" rx="220" ry="18" fill="url(#reflectionGrad)"/>
+    <ellipse cx="540" cy="1450" rx="180" ry="14" fill="url(#reflectionGrad)"/>
+    <ellipse cx="540" cy="1550" rx="260" ry="22" fill="url(#reflectionGrad)"/>
+    <ellipse cx="540" cy="1670" rx="210" ry="16" fill="url(#reflectionGrad)"/>
+    <ellipse cx="540" cy="1800" rx="300" ry="25" fill="url(#reflectionGrad)"/>
+
+    <!-- Shimmering Fine Water Ripples -->
+    <path d="M 420,1040 h 240 M 380,1075 h 320 M 450,1110 h 180 M 340,1135 h 400 M 410,1170 h 260 M 300,1230 h 480 M 390,1290 h 300 M 260,1340 h 560 M 350,1400 h 380 M 220,1480 h 640 M 320,1580 h 440 M 180,1650 h 720 M 280,1740 h 520" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+    <path d="M 460,1055 h 160 M 410,1090 h 260 M 360,1150 h 360 M 430,1190 h 220 M 320,1260 h 440 M 370,1315 h 340 M 280,1370 h 520 M 250,1510 h 580 M 360,1610 h 360 M 200,1700 h 680" stroke="#ffe082" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  </g>
+
+  <!-- Distant Small Floating Lights (Deep Floating Diyas) -->
+  <g opacity="0.7">
+    <circle cx="510" cy="1045" r="2" fill="#fff" />
+    <circle cx="510" cy="1045" r="5" fill="#ff9100" opacity="0.6"/>
+
+    <circle cx="580" cy="1055" r="2.5" fill="#fff" />
+    <circle cx="580" cy="1055" r="7" fill="#ff9100" opacity="0.6"/>
+
+    <circle cx="450" cy="1070" r="2" fill="#fff" />
+    <circle cx="450" cy="1070" r="6" fill="#ff6f00" opacity="0.5"/>
+
+    <circle cx="640" cy="1080" r="3" fill="#fff" />
+    <circle cx="640" cy="1080" r="8" fill="#ff9100" opacity="0.7"/>
+
+    <circle cx="360" cy="1100" r="2.5" fill="#fff" />
+    <circle cx="360" cy="1100" r="7" fill="#ff9100" opacity="0.6"/>
+  </g>
+
+  <!-- ==================== FLOATING DIYAS & LOTUSES LAYER ==================== -->
+
+  <!-- Mid-Ground Floating Diyas & Lotuses (Perspective Depth) -->
+  <!-- Diya Mid Left -->
+  <use href="#floatingDiya" x="260" y="1180" transform="scale(0.45)" />
+
+  <!-- Lotus Mid Right -->
+  <use href="#lotus" x="800" y="1220" transform="scale(0.55)" />
+
+  <!-- Diya Mid Center-Right -->
+  <use href="#floatingDiya" x="710" y="1260" transform="scale(0.55)" />
+
+  <!-- Lotus Mid Left -->
+  <use href="#lotus" x="310" y="1320" transform="scale(0.65)" />
+
+  <!-- Diya Center -->
+  <use href="#floatingDiya" x="520" y="1350" transform="scale(0.75)" />
+
+  <!-- Lotus Center Right -->
+  <use href="#lotus" x="650" y="1440" transform="scale(0.8)" />
+
+  <!-- FOREGROUND LARGE HERO ELEMENTS (Bottom Depth) -->
+
+  <!-- Foreground Left Hero Lotus -->
+  <use href="#lotus" x="180" y="1520" transform="scale(1.15)" />
+
+  <!-- Foreground Left Hero Diya -->
+  <use href="#floatingDiya" x="340" y="1560" transform="scale(1.1)" />
+
+  <!-- Foreground Right Hero Diya (Prominent) -->
+  <use href="#floatingDiya" x="840" y="1580" transform="scale(1.25)" />
+
+  <!-- Foreground Center-Right Floating Lotus -->
+  <use href="#lotus" x="620" y="1650" transform="scale(1.0)" />
+
+  <!-- Foreground Center Hero Diya (Closest) -->
+  <use href="#floatingDiya" x="480" y="1720" transform="scale(1.4)" />
+
+
+  <!-- Ambient Floating Golden Sparkles/Pollen in Air near Water -->
+  <g opacity="0.85">
+    <circle cx="480" cy="1640" r="2" fill="#ffffff"/>
+    <circle cx="490" cy="1630" r="3" fill="#ffe082"/>
+    <circle cx="820" cy="1500" r="2" fill="#ffca28"/>
+    <circle cx="860" cy="1480" r="3.5" fill="#ffffff"/>
+    <circle cx="320" cy="1480" r="2" fill="#ffe082"/>
+    <circle cx="350" cy="1450" r="3" fill="#ff9100"/>
+    <circle cx="530" cy="1300" r="2" fill="#ffffff"/>
+    <circle cx="700" cy="1200" r="2" fill="#ffe082"/>
+  </g>
+
+  <!-- ==================== HANGING DECORATIVE ELEMENTS (TOP CORNERS) ==================== -->
+  <!-- Top Left Hanging Bells & Garland Silhouette -->
+  <g transform="translate(80, 0)">
+    <use href="#hangingBell" x="0" y="0" transform="scale(1)" />
+    <use href="#hangingBell" x="60" y="0" transform="scale(0.75)" />
+    <use href="#hangingBell" x="-50" y="0" transform="scale(0.85)" />
+  </g>
+
+  <!-- Top Right Hanging Bells & Garland Silhouette -->
+  <g transform="translate(1000, 0)">
+    <use href="#hangingBell" x="0" y="0" transform="scale(1)" />
+    <use href="#hangingBell" x="-60" y="0" transform="scale(0.75)" />
+    <use href="#hangingBell" x="50" y="0" transform="scale(0.85)" />
+  </g>
+
+  <!-- Top Corner Marigold/Mango Leaf Decorative Toran Frame -->
+  <g fill="none" stroke="#ffb300" stroke-width="1.5" opacity="0.7">
+    <!-- Top Left Swag -->
+    <path d="M 0,30 Q 120,90 240,30 Q 360,90 480,0"/>
+    <path d="M 0,50 Q 120,110 240,50"/>
+    <!-- Top Right Swag -->
+    <path d="M 1080,30 Q 960,90 840,30 Q 720,90 600,0"/>
+    <path d="M 1080,50 Q 960,110 840,50"/>
+  </g>
+
+  <!-- Small Hanging Marigold Flowers / Beads -->
+  <g fill="#ff8f00" opacity="0.8">
+    <circle cx="120" cy="75" r="6"/>
+    <circle cx="240" cy="45" r="5"/>
+    <circle cx="360" cy="75" r="6"/>
+    <circle cx="960" cy="75" r="6"/>
+    <circle cx="840" cy="45" r="5"/>
+    <circle cx="720" cy="75" r="6"/>
+  </g>
+
+  <!-- ==================== OVERLAY GRADIENTS (FOR APP UI TEXT CLEARANCE) ==================== -->
+  <!-- Top 18% Vignette overlay: Keeps top clear for title text overlay -->
+  <rect width="1080" height="345" fill="url(#topOverlay)" pointer-events="none"/>
+
+  <!-- Bottom 28% Vignette overlay: Keeps bottom smooth & clear for footer/name text overlay -->
+  <rect x="0" y="1380" width="1080" height="540" fill="url(#bottomOverlay)" pointer-events="none"/>
+
+  <!-- Frame Vignette Border Accent (Subtle Golden Side Glows) -->
+  <rect x="0" y="0" width="1080" height="1920" fill="none" stroke="url(#goldGrad)" stroke-width="6" opacity="0.3"/>
+</svg>
