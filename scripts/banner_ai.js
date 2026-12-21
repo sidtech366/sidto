@@ -10,6 +10,7 @@ global.localStorage = { getItem() { return null; }, setItem() {} };
 global.location = { search: '', hash: '' };
 const root = path.join(__dirname, '..');
 ['astro', 'calendar'].forEach(f => (0, eval)(fs.readFileSync(path.join(root, 'js/lib', f + '.js'), 'utf8')));
+const MODE = process.env.BANNER_MODE || 'svg';   // svg = मुफ़्त टेक्स्ट-मॉडल से SVG कला; image = Gemini इमेज-मॉडल (billing चाहिए)
 const KEY = process.env.GEMINI_API_KEY, FORCE = process.argv.includes('--force');
 const DAYS = +((process.argv.find(a => a.startsWith('--days=')) || '--days=3').split('=')[1]);
 const API = 'https://generativelanguage.googleapis.com/v1beta';
@@ -46,6 +47,38 @@ Style: rich colours, golden hour glow, soft bokeh, fine ornamental border-less c
 Composition: vertical 9:16 portrait. Keep the TOP 18% and BOTTOM 28% calm and uncluttered (soft gradient/sky/ground) because text and a name/photo will be overlaid there. Main subject in the middle.
 STRICT: absolutely NO text, letters, numbers, logos, watermarks or captions anywhere. No distorted faces or hands. Nothing violent or scary.`;
 
+const svgPrompt = (name, scene) => `तुम एक प्रीमियम SVG चित्रकार हो। "${name}" (भारतीय/हिंदू शुभकामना कार्ड) की सुंदर, गहरी, सिनेमैटिक पृष्ठभूमि SVG कोड में बनाओ।
+दृश्य-भाव: ${scene}.
+तकनीकी नियम (सख़्त):
+- केवल एक पूरा <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920"> ... </svg> लौटाओ। कोई मार्कडाउन/व्याख्या नहीं।
+- कोई <text>, अक्षर, अंक, लोगो, <image>, <script>, <foreignObject>, बाहरी लिंक/फ़ॉन्ट नहीं।
+- देवता का चेहरा/हाथ मत बनाओ; प्रतीक व सिल्हूट बनाओ (दीया, कमल, त्रिशूल, डमरू, शंख, चंद्रमा, सूर्य-मंडल, पर्वत, मंदिर-शिखर, घंटियाँ, गेंदे की माला, मोर-पंख, गदा, आदि) जो त्योहार से मेल खाएँ।
+- परतदार गहराई: linearGradient/radialGradient आसमान, चमकता आभा-मंडल (radialGradient + opacity), तारे/चिंगारियाँ/बोकेह के छोटे गोले, धुँध की परतें, नीचे ज़मीन/जल/पर्वत की परत। रंग समृद्ध: केसरिया, सुनहरा, गहरा नीला/बैंगनी/लाल (विषय के अनुसार)।
+- ऊपर के 18% और नीचे के 28% हिस्से में हल्का-शांत ग्रेडिएंट रखो (वहाँ ऐप शीर्षक व नाम/फोटो लिखेगा); मुख्य प्रतीक बीच में।
+- कोड 14000 अक्षरों से छोटा रखो, सभी टैग ठीक से बंद करो।`;
+function cleanSvg(t) {
+  const m = String(t || '').match(/<svg[\s\S]*<\/svg>/i); if (!m) return null;
+  let s = m[0];
+  if (/<(text|script|image|foreignObject|iframe)\b/i.test(s) || /(href|src)\s*=\s*["'](?!#)/i.test(s) || /on\w+\s*=/i.test(s)) return null;
+  if (!/viewBox/i.test(s)) return null;
+  if (!/\swidth=/.test(s.slice(0, 300))) s = s.replace(/<svg/i, '<svg width="1080" height="1920"');
+  return s.length > 3000 && s.length < 60000 ? s : null;
+}
+const TEXT_MODELS = [process.env.GEMINI_TEXT_MODEL, 'gemini-3.5-flash', 'gemini-3.5-flash-lite'].filter(Boolean);
+async function genSvg(name, scene) {
+  let last = '';
+  for (const m of TEXT_MODELS) for (let a = 0; a < 2; a++) {
+    const r = await fetch(`${API}/models/${m}:generateContent`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
+      body: JSON.stringify({ contents: [{ parts: [{ text: svgPrompt(name, scene) }] }], generationConfig: { temperature: 0.9, maxOutputTokens: 16000 } })
+    });
+    if (!r.ok) { last = m + ' ' + r.status + ' ' + (await r.text()).slice(0, 160); console.log('✗', last); if (r.status === 404) break; if (r.status === 429) await new Promise(z => setTimeout(z, 20000)); continue; }
+    const j = await r.json(), t = (((j.candidates || [])[0] || {}).content?.parts || []).map(x => x.text || '').join('');
+    const svg = cleanSvg(t); if (svg) return { buf: Buffer.from(svg, 'utf8'), ext: 'svg', model: m };
+    last = m + ' SVG मान्य नहीं'; console.log('✗', last);
+  }
+  throw new Error(last || 'SVG नहीं बना');
+}
 async function models() {
   const r = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': KEY } });
   if (!r.ok) throw new Error('models ' + r.status + ' ' + (await r.text()).slice(0, 200));
@@ -86,7 +119,7 @@ function save(file, buf) { fs.mkdirSync(path.join(root, 'assets/ai'), { recursiv
   for (const j of jobs) {
     if (!FORCE && idx[j.kind][j.key] && fs.existsSync(path.join(root, idx[j.kind][j.key]))) continue;
     try {
-      const g = await gen(prompt(j.name, j.scene)); const f = j.file + '.' + g.ext; save(f, g.buf);
+      const g = MODE === 'image' ? await gen(prompt(j.name, j.scene)) : await genSvg(j.name, j.scene); const f = j.file + '.' + g.ext; save(f, g.buf);
       idx[j.kind][j.key] = f; ok++; console.log('✓', j.key, g.model, (g.buf.length / 1024 | 0) + 'KB');
     } catch (e) { fail++; console.log('✗', j.key, e.message); }
   }

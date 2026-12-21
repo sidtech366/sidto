@@ -22,6 +22,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
+          BANNER_MODE: ${{ vars.BANNER_MODE }}
         run: node scripts/banner_ai.js --days=3 ${{ inputs.force && '--force' || '' }}
       - name: Commit
         run: |
